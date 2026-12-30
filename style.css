@@ -13,3 +13,5 @@
 @media(max-width:390px){.brand{min-width:132px}.brand small{letter-spacing:.7px}.nav-item{font-size:9px;padding:9px 7px}.clock small{font-size:8px}.service-chip{display:none}}
 
 .departure-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.departure-table{min-width:760px}.departure-table td:nth-child(5){max-width:290px;line-height:1.5}.departure-table td{vertical-align:middle}@media(max-width:700px){.departure-controls{gap:8px;justify-content:flex-end}.departure-controls .select-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}}
+
+.vehicle-info small{color:#9699a1}.vehicle-info small .vehicle-code{opacity:.7}.vehicle-code{display:block;color:#a0a2a9;font-size:9px;margin-top:3px;letter-spacing:.3px}
