@@ -57,7 +57,7 @@ function getTripPosition(trip, now) {
   return {stop:current[0],next:next[0],progress:fraction,atStop:fraction===0,elapsed};
 }
 function activeTrips(now) {
-  return departures.map((trip,i)=>({...trip,position:getTripPosition(trip,now),vehicle:trip.vehicle})).filter(t=>t.position);
+  return departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
 }
 function getStopDepartures(now,stop,lineFilter) {
  const events=[];
@@ -98,7 +98,7 @@ function renderCompact(next,now) {
  host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · ev. č. '+d.vehicle+'</small></span></div>').join("");
 }
 function renderVehicles(active) {
-  const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' <span style="color:#999;font-weight:500">· '+v.vehicle+'</span></b><small>'+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
+  const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · ev. č. '+v.vehicle+'</b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
   $("vehicleGrid").innerHTML=html;$("fullVehicleGrid").innerHTML=html;
   $("vehicleUpdated").textContent="Aktualizováno "+$("clock").textContent;
 }
