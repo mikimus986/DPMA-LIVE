@@ -1,6 +1,7 @@
 let timetable = {};
 let serviceConfig = {lastDeparture:"20:30",weekdayPeak:[["08:00","09:00"],["13:00","17:00"]]};
 let intervalConfig = {};
+let vehicleConfig = {};
 const $ = id => document.getElementById(id);
 const mins = value => { const [h,m]=value.split(":").map(Number); return h*60+m; };
 const clockText = value => String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");
@@ -11,32 +12,38 @@ function intervalFor(line, minute, weekend) {
   if (weekend) return cfg.weekend||30;
   return rush(minute)?(cfg.peak||20):(cfg.offPeak||30);
 }
+function seededShuffle(values,seed) {
+ const out=values.slice(); let state=seed>>>0;
+ for(let i=out.length-1;i>0;i--){state=(state*1664525+1013904223)>>>0;const j=state%(i+1);[out[i],out[j]]=[out[j],out[i]];}
+ return out;
+}
+function dateSeed() {
+ const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Prague",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ return date.replace(/-/g,"").split("").reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+}
 function buildDepartures() {
-  const weekend=todayIsWeekend(), result=[];
-  Object.entries(timetable).forEach(([line,dirs])=>dirs.forEach(dir=>{
-    let t=mins(weekend?dir.weekendFirst:dir.weekdayFirst), guard=0;
-    while(t<=mins(serviceConfig.lastDeparture||"20:30") && guard++<100){
-      const interval=intervalFor(line,t,weekend);
-      result.push({line,dir,time:t,interval,arrival:t+dir.stops[dir.stops.length-1][1]});
-      t+=interval;
-    }
-  }));
-  result.sort((a,b)=>a.time-b.time);
-  // Přiřazení skutečných oběhů: vozidlo může vyjet z konečné až po příjezdu
-  // předchozího spoje a minimálně pětiminutovém obratu.
-  const fleets={"22":[],"63":[]};
-  result.forEach(trip=>{
-    const fleet=fleets[trip.line];
-    let vehicle=fleet.find(v=>v.terminal===trip.dir.from && v.availableAt<=trip.time);
-    if(!vehicle){
-      vehicle={id:trip.line+"-"+String(fleet.length+1).padStart(2,"0"),terminal:trip.dir.from,availableAt:0};
-      fleet.push(vehicle);
-    }
-    trip.vehicle=vehicle.id;
-    vehicle.terminal=trip.dir.to;
-    vehicle.availableAt=trip.arrival+5;
+ const weekend=todayIsWeekend(),result=[];
+ Object.entries(timetable).forEach(([line,dirs])=>{
+  const fleet=[];
+  dirs.forEach(dir=>{
+   let t=mins(weekend?dir.weekendFirst:dir.weekdayFirst),guard=0;
+   while(t<=mins(serviceConfig.lastDeparture||"20:30")&&guard++<100){
+    const interval=intervalFor(line,t,weekend);
+    result.push({line,dir,time:t,interval,arrival:t+dir.stops[dir.stops.length-1][1]});t+=interval;
+   }
   });
-  return result;
+  const trips=result.filter(x=>x.line===line).sort((a,b)=>a.time-b.time);
+  trips.forEach(trip=>{
+   let v=fleet.find(x=>x.terminal===trip.dir.from&&x.availableAt<=trip.time);
+   if(!v){v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal:trip.dir.from,availableAt:0};fleet.push(v);}
+   trip.vehicleId=v.id;v.terminal=trip.dir.to;v.availableAt=trip.arrival+5;
+  });
+  const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
+  const numbers=seededShuffle(cfg.fleetNumbers||[],dateSeed()+Number(line));
+  fleet.forEach((v,i)=>{v.fleetNumber=numbers[i%numbers.length]||"—";v.type=cfg.type;});
+  trips.forEach(trip=>{const v=fleet.find(x=>x.id===trip.vehicleId);trip.fleetNumber=v.fleetNumber;trip.vehicleType=v.type;});
+ });
+ return result.sort((a,b)=>a.time-b.time);
 }
 let departures=[];
 function getTripPosition(trip, now) {
@@ -52,7 +59,19 @@ function getTripPosition(trip, now) {
 function activeTrips(now) {
   return departures.map((trip,i)=>({...trip,position:getTripPosition(trip,now),vehicle:trip.vehicle})).filter(t=>t.position);
 }
-function getNext(now) { return departures.filter(d=>d.time>=now).slice(0,8); }
+function getStopDepartures(now,stop,lineFilter) {
+ const events=[];
+ departures.forEach(trip=>{
+  if(lineFilter!=="all"&&trip.line!==lineFilter)return;
+  trip.dir.stops.slice(0,-1).forEach(([name,offset])=>{
+   if(stop!=="all"&&name!==stop)return;
+   const time=trip.time+offset;
+   if(time>=now)events.push({time,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,type:trip.vehicleType});
+  });
+ });
+ return events.sort((a,b)=>a.time-b.time).slice(0,10);
+}
+function getNext(now){return getStopDepartures(now,"all","all");}
 function pragueMinutes() {
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const h=Number(parts.find(p=>p.type==="hour").value),m=Number(parts.find(p=>p.type==="minute").value);
@@ -74,9 +93,9 @@ function renderStats(now,active,next) {
   $("serviceSub").textContent=weekend?"Víkend · intervaly 30 minut":"Pracovní den · intervaly podle období";
 }
 function renderCompact(next,now) {
-  const host=$("compactDepartures");
-  if(!next.length){host.innerHTML='<div class="empty-state">Dnes už nejsou naplánované žádné odjezdy.</div>';return;}
-  host.innerHTML=next.slice(0,7).map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.dir.to+'</b><small>'+d.dir.from+' · '+(d.time-now===0?"odjezd nyní":"za "+(d.time-now)+" min")+'</small></span></div>').join("");
+ const host=$("compactDepartures");
+ if(!next.length){host.innerHTML='<div class="empty-state">Dnes už nejsou naplánované žádné odjezdy.</div>';return;}
+ host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · ev. č. '+d.vehicle+'</small></span></div>').join("");
 }
 function renderVehicles(active) {
   const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' <span style="color:#999;font-weight:500">· '+v.vehicle+'</span></b><small>'+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
@@ -93,12 +112,15 @@ function renderMap(active) {
   host.innerHTML=points.map(p=>'<div class="map-stop '+(p.line==="63"?"gold":"")+'" style="left:'+p.x+'%;top:'+p.y+'%"><span class="dot"></span><span>'+p.name+'</span></div>').join("")+vehicleDots;
 }
 function renderDeparturesTable(now) {
-  const filter=$("departureFilter")?.value||"all";
-  const list=departures.filter(d=>filter==="all"||d.line===filter).filter(d=>d.time>=Math.floor(now/5)*5-30);
-  $("departureRows").innerHTML=list.slice(0,120).map(d=>{
-    const past=d.time<now, underway=now>=d.time&&now<=d.arrival;
-    return '<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="63"?"gold":"")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.dir.from+'</td><td>'+d.interval+' min</td><td><span class="status-tag '+(past?"past":"")+'">'+(underway?"V PROVOZU":past?"ODJETO":"PLÁNOVÁNO")+'</span></td></tr>';
-  }).join("")||'<tr><td colspan="6" class="empty-state">Pro zvolenou linku už dnes nejsou další odjezdy.</td></tr>';
+ const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"all";
+ const list=getStopDepartures(now,stop,line);
+ $("departureRows").innerHTML=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="63"?"gold":"")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td>'+d.type+' · ev. č. '+d.vehicle+'</td><td><span class="status-tag">PLÁNOVÁNO</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
+}
+function populateStopFilter() {
+ const select=$("stopFilter"),current=select.value||"all";
+ const stops=[...new Set(Object.values(timetable).flat().flatMap(d=>d.stops.slice(0,-1).map(s=>s[0])))].sort((a,b)=>a.localeCompare(b,"cs"));
+ select.innerHTML='<option value="all">Všechny zastávky</option>'+stops.map(s=>'<option value="'+s+'">'+s+'</option>').join("");
+ select.value=stops.includes(current)?current:"all";
 }
 function render() {
   updateClock();
@@ -117,6 +139,7 @@ async function initialize() {
   serviceConfig=data.service||serviceConfig;
   Object.entries(data.lines||{}).forEach(([line,definition])=>{
     intervalConfig[line]=definition.intervals||{};
+    vehicleConfig[line]=definition.vehicle||{};
     timetable[line]=(definition.directions||[]).map((direction,index)=>({
       id:line+(index===0?"A":"B"),
       from:direction.from,
@@ -127,11 +150,13 @@ async function initialize() {
     }));
   });
   departures=buildDepartures();
+  populateStopFilter();
   render();
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
 $("departureFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
+$("stopFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
 initialize().catch(error=>{
   console.error(error);
   $("serviceLabel").textContent="Chyba načtení jízdních řádů";
