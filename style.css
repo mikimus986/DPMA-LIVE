@@ -15,3 +15,9 @@
 .departure-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.departure-table{min-width:760px}.departure-table td:nth-child(5){max-width:290px;line-height:1.5}.departure-table td{vertical-align:middle}@media(max-width:700px){.departure-controls{gap:8px;justify-content:flex-end}.departure-controls .select-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}}
 
 .vehicle-info small{color:#9699a1}.vehicle-info small .vehicle-code{opacity:.7}.vehicle-code{display:block;color:#a0a2a9;font-size:9px;margin-top:3px;letter-spacing:.3px}
+
+.map-stop.vehicle{z-index:6;display:block;width:24px;height:24px;max-width:none}
+.map-stop.vehicle .vehicle-arrow{display:grid;place-items:center;width:24px;height:24px;padding:0;margin:0;background:transparent;color:#20232a;font-size:23px;font-weight:900;line-height:24px;white-space:nowrap;text-shadow:0 1px 3px #fff,0 0 6px #fff;transform-origin:center}
+.vehicle-info b .vehicle-code{display:inline;margin-left:5px;font-size:9px;font-weight:600;opacity:.62;vertical-align:1px}
+.dep-destination small .fleet-inline{display:inline;color:#777;font-size:9px}
+.departure-table td:nth-child(5) .vehicle-code{display:inline;margin-left:5px;font-size:9px;font-weight:600;opacity:.62}
