@@ -1,18 +1,11 @@
-const timetable = {
-  "22": [
-    {id:"22A", from:"Centrum", to:"Strnadova", first:"08:03", stops:[["Centrum",0],["Hlavní nádraží",1],["Nové dvory",2],["Lesní",3],["NC Ana",5],["Česká",6],["Nová Čtvrť",8],["Strnadova",9]], weekdayFirst:"08:03", weekendFirst:"08:03"},
-    {id:"22B", from:"Strnadova", to:"Centrum", first:"08:17", stops:[["Strnadova",0],["Nová Čtvrť",1],["Česká",3],["NC Ana",4],["Lesní",6],["Nové dvory",7],["Centrum",9]], weekdayFirst:"08:17", weekendFirst:"08:17"}
-  ],
-  "63": [
-    {id:"63A", from:"Lamovská", to:"OC Euronea", first:"08:06", stops:[["Lamovská",0],["Nové Mlýny",1],["Novoměstská",3],["Kašparova",4],["Laciná",5],["Okružní",7],["Centrum",8],["OC Euronea",10]], weekdayFirst:"08:06", weekendFirst:"08:06"},
-    {id:"63B", from:"OC Euronea", to:"Lamovská", first:"08:21", stops:[["OC Euronea",0],["Centrum",2],["Okružní",3],["Laciná",5],["Kašparova",6],["Novoměstská",7],["Nové Mlýny",9],["Lamovská",10]], weekdayFirst:"08:21", weekendFirst:"08:21"}
-  ]
-};
+let timetable = {};
+let serviceConfig = {lastDeparture:"20:30",weekdayPeak:[["08:00","09:00"],["13:00","17:00"]]};
+let intervalConfig = {};
 const $ = id => document.getElementById(id);
 const mins = value => { const [h,m]=value.split(":").map(Number); return h*60+m; };
 const clockText = value => String(Math.floor(value/60)).padStart(2,"0")+":"+String(value%60).padStart(2,"0");
-const todayIsWeekend = () => [0,6].includes(new Date().getDay());
-const rush = m => (m>=8*60 && m<9*60)||(m>=13*60 && m<17*60);
+const todayIsWeekend = () => ["Sat","Sun"].includes(new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Prague",weekday:"short"}).format(new Date()));
+const rush = m => (serviceConfig.weekdayPeak||[["08:00","09:00"],["13:00","17:00"]]).some(([a,b])=>m>=mins(a)&&m<mins(b));
 function intervalFor(line, minute, weekend) {
   if (weekend) return 30;
   if (line==="22") return rush(minute)?15:20;
@@ -22,7 +15,7 @@ function buildDepartures() {
   const weekend=todayIsWeekend(), result=[];
   Object.entries(timetable).forEach(([line,dirs])=>dirs.forEach(dir=>{
     let t=mins(weekend?dir.weekendFirst:dir.weekdayFirst), guard=0;
-    while(t<=20*60+30 && guard++<100){
+    while(t<=mins(serviceConfig.lastDeparture||"20:30") && guard++<100){
       const interval=intervalFor(line,t,weekend);
       result.push({line,dir,time:t,interval,arrival:t+dir.stops[dir.stops.length-1][1]});
       t+=interval;
@@ -45,7 +38,7 @@ function buildDepartures() {
   });
   return result;
 }
-let departures=buildDepartures();
+let departures=[];
 function getTripPosition(trip, now) {
   const elapsed=now-trip.time;
   const stops=trip.dir.stops;
@@ -116,6 +109,25 @@ function showView(name) {
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
   $("pageTitle").textContent={live:"Živý provoz",departures:"Odjezdový přehled",vehicles:"Vozidla"}[name]||"DPMA LIVE";
+}
+async function initialize() {
+  const response=await fetch("timetable.json");
+  if(!response.ok) throw new Error("Nepodařilo se načíst timetable.json");
+  const data=await response.json();
+  serviceConfig=data.service||serviceConfig;
+  Object.entries(data.lines||{}).forEach(([line,definition])=>{
+    intervalConfig[line]=definition.intervals||{};
+    timetable[line]=(definition.directions||[]).map((direction,index)=>({
+      id:line+(index===0?"A":"B"),
+      from:direction.from,
+      to:direction.to,
+      weekdayFirst:direction.firstDeparture,
+      weekendFirst:direction.firstDeparture,
+      stops:direction.stops
+    }));
+  });
+  departures=buildDepartures();
+  render();
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
