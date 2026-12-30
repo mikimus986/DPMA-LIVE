@@ -1,79 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DPMA – Systém linek</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8f1824">
+  <meta name="description" content="DPMA LIVE – živý informační systém městské dopravy v Aně.">
+  <title>DPMA LIVE | Městská doprava Ana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="DPMA LIVE – úvod">
+        <span class="brand-mark">D</span>
+        <span><b>DPMA <i>LIVE</i></b><small>MĚSTSKÁ DOPRAVA ANA</small></span>
+      </a>
+      <div class="side-label">PŘEHLED</div>
+      <button class="nav-item active" data-view="live"><span class="nav-icon">◉</span> Živý provoz</button>
+      <button class="nav-item" data-view="departures"><span class="nav-icon">◷</span> Odjezdy</button>
+      <button class="nav-item" data-view="vehicles"><span class="nav-icon">▣</span> Vozidla</button>
+      <div class="side-bottom">
+        <div class="side-status"><span class="pulse"></span><span><b>Systém v provozu</b><small>Automatická simulace</small></span></div>
+        <div class="side-slogan">„Bezpečněji a rychleji po Aně.“</div>
+      </div>
+    </aside>
 
-    <main class="container">
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">DOPRAVNÍ PODNIK MĚSTA ANA</div><h1 id="pageTitle">Živý provoz</h1></div>
+        <div class="top-right"><div class="clock"><span class="clock-dot"></span><span id="clock">--:--:--</span><small id="dateLabel">Načítání času</small></div><div class="live-pill"><span class="pulse"></span> LIVE</div></div>
+      </header>
 
-        <header>
-            <h1>DPMA</h1>
-            <p>Systém linek a zastávek</p>
-        </header>
+      <section class="view active" id="view-live">
+        <div class="welcome-row">
+          <div><h2>Provoz v Aně <span class="gold-dot">●</span></h2><p>Aktuální přehled vozidel podle platných jízdních řádů.</p></div>
+          <div class="service-chip"><span class="service-icon">◷</span><span><b id="serviceLabel">Zjišťuji provoz…</b><small id="serviceSub">Linky 22 a 63</small></span></div>
+        </div>
 
-        <section class="panel">
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>VOZIDLA V PROVOZU</span><span class="stat-icon">▣</span></div><strong id="activeCount">0</strong><small>Právě jedoucí spoje</small></article>
+          <article class="stat-card"><div class="stat-top"><span>AKTIVNÍ LINKY</span><span class="stat-icon">↗</span></div><strong id="lineCount">0</strong><small>Ze 2 sledovaných linek</small></article>
+          <article class="stat-card"><div class="stat-top"><span>DALŠÍ ODJEZD</span><span class="stat-icon">◷</span></div><strong class="stat-time" id="nextDeparture">--:--</strong><small id="nextDepartureInfo">Načítání spojů</small></article>
+          <article class="stat-card"><div class="stat-top"><span>STAV SYSTÉMU</span><span class="stat-icon">✓</span></div><strong class="system-ok">ONLINE</strong><small>Čas synchronizován se zařízením</small></article>
+        </div>
 
-            <div class="input-area">
-                <label for="lineInput">Kód linky a směru</label>
-
-                <input
-                    id="lineInput"
-                    type="text"
-                    maxlength="5"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    placeholder="Např. 02201"
-                    autofocus
-                >
-
-                <div class="hint">
-                    Zadej 3 číslice linky + 2 číslice směru a stiskni Enter
-                </div>
+        <div class="content-grid">
+          <section class="panel map-panel">
+            <div class="panel-heading"><div><span class="eyebrow">SCHEMATICKÉ ZOBRAZENÍ</span><h3>Linkové vedení</h3></div><div class="map-legend"><span><i class="legend-line red"></i>22</span><span><i class="legend-line gold"></i>63</span></div></div>
+            <div class="schematic" id="schematic">
+              <svg class="route-lines" viewBox="0 0 760 390" preserveAspectRatio="none" aria-hidden="true">
+                <path class="route route-22" d="M75 82 L190 82 L300 82 L410 82 L520 82 L635 82 L635 190 L520 190 L410 190"/>
+                <path class="route route-63" d="M75 310 L190 310 L300 310 L410 310 L520 310 L635 310 L635 220 L520 220 L410 220"/>
+              </svg>
+              <div class="map-label label-22">LINKA 22</div><div class="map-label label-63">LINKA 63</div>
+              <div id="mapStops" class="map-stops"></div>
+              <div class="map-note">Schéma tras · poloha vozidel je simulovaná podle jízdního řádu</div>
             </div>
+            <div class="map-footer"><span><i class="legend-dot red"></i> Centrum – Strnadova</span><span><i class="legend-dot gold"></i> Lamovská – OC Euronea</span></div>
+          </section>
 
-            <div id="lineInfo" class="line-info hidden">
-                <div class="line-number" id="lineNumber">22</div>
+          <section class="panel departures-panel">
+            <div class="panel-heading"><div><span class="eyebrow">NEJBLIŽŠÍ SPOJE</span><h3>Odjezdy</h3></div><button class="text-button" data-open="departures">Všechny odjezdy ↗</button></div>
+            <div id="compactDepartures" class="compact-list"><div class="empty-state">Načítám jízdní řády…</div></div>
+          </section>
+        </div>
 
-                <div class="direction">
-                    <span>SMĚR</span>
-                    <strong id="directionName">Strnadova</strong>
-                </div>
-            </div>
-
-            <div id="stopPanel" class="stop-panel hidden">
-
-                <div class="stop-counter" id="stopCounter">
-                    ZASTÁVKA 1 / 8
-                </div>
-
-                <div class="stop-name" id="stopName">
-                    Hlavní nádraží
-                </div>
-
-                <div class="controls">
-                    <div class="control">
-                        <kbd>+</kbd>
-                        <span>Další zastávka</span>
-                    </div>
-
-                    <div class="control">
-                        <kbd>Enter</kbd>
-                        <span>Potvrdit</span>
-                    </div>
-                </div>
-
-            </div>
-
-            <div id="message" class="message"></div>
-
+        <section class="panel vehicles-panel">
+          <div class="panel-heading"><div><span class="eyebrow">AUTOMATICKÉ SLEDOVÁNÍ</span><h3>Vozidla právě v provozu</h3></div><span class="subtle" id="vehicleUpdated">Aktualizace každou sekundu</span></div>
+          <div id="vehicleGrid" class="vehicle-grid"><div class="empty-state">Načítám provoz…</div></div>
         </section>
+      </section>
 
+      <section class="view" id="view-departures">
+        <div class="page-intro"><div><h2>Odjezdový přehled</h2><p>Plánované odjezdy linek 22 a 63 pro dnešní den.</p></div><label class="select-wrap"><span>LINKA</span><select id="departureFilter"><option value="all">Všechny linky</option><option value="22">Linka 22</option><option value="63">Linka 63</option></select></label></div>
+        <section class="panel"><div class="table-wrap"><table class="departure-table"><thead><tr><th>ČAS</th><th>LINKA</th><th>SMĚR</th><th>ODJEZD Z</th><th>INTERVAL</th><th>STAV</th></tr></thead><tbody id="departureRows"></tbody></table></div></section>
+      </section>
+
+      <section class="view" id="view-vehicles">
+        <div class="page-intro"><div><h2>Přehled vozidel</h2><p>Vozidla jsou nasazována automaticky podle jízdních řádů.</p></div><span class="live-pill"><span class="pulse"></span> AKTUÁLNÍ STAV</span></div>
+        <div id="fullVehicleGrid" class="vehicle-grid full-vehicle-grid"></div>
+        <div class="notice"><b>O simulaci provozu</b><p>DPMA LIVE počítá polohu spojů z časů odjezdů a jízdních dob mezi zastávkami. Nejde o skutečné GPS sledování vozidel.</p></div>
+      </section>
+
+      <footer><span>© DPMA · Městská doprava Ana</span><span>DPMA LIVE <b>●</b> Automatický provoz</span></footer>
     </main>
-
-    <script src="script.js" defer></script>
+  </div>
+  <script src="script.js" defer></script>
 </body>
 </html>
