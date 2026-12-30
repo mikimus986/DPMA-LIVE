@@ -130,7 +130,7 @@ function render() {
 function showView(name) {
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
-  $("pageTitle").textContent={live:"Živý provoz",departures:"Odjezdy"}[name]||"DPMA LIVE";
+  $("pageTitle").textContent={live:"Živý provoz",departures:"Odjezdy",vehicles:"Vozidla"}[name]||"DPMA LIVE";
 }
 async function initialize() {
   const response=await fetch("timetable.json");
