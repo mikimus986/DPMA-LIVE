@@ -7,9 +7,9 @@ const clockText = value => String(Math.floor(value/60)).padStart(2,"0")+":"+Stri
 const todayIsWeekend = () => ["Sat","Sun"].includes(new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Prague",weekday:"short"}).format(new Date()));
 const rush = m => (serviceConfig.weekdayPeak||[["08:00","09:00"],["13:00","17:00"]]).some(([a,b])=>m>=mins(a)&&m<mins(b));
 function intervalFor(line, minute, weekend) {
-  if (weekend) return 30;
-  if (line==="22") return rush(minute)?15:20;
-  return rush(minute)?25:30;
+  const cfg=intervalConfig[line]||{};
+  if (weekend) return cfg.weekend||30;
+  return rush(minute)?(cfg.peak||20):(cfg.offPeak||30);
 }
 function buildDepartures() {
   const weekend=todayIsWeekend(), result=[];
@@ -132,5 +132,9 @@ async function initialize() {
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
 $("departureFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
-render();
+initialize().catch(error=>{
+  console.error(error);
+  $("serviceLabel").textContent="Chyba načtení jízdních řádů";
+  $("compactDepartures").innerHTML='<div class="empty-state">Nepodařilo se načíst timetable.json.</div>';
+});
 setInterval(render,1000);
