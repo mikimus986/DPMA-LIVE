@@ -28,7 +28,22 @@ function buildDepartures() {
       t+=interval;
     }
   }));
-  return result.sort((a,b)=>a.time-b.time);
+  result.sort((a,b)=>a.time-b.time);
+  // Přiřazení skutečných oběhů: vozidlo může vyjet z konečné až po příjezdu
+  // předchozího spoje a minimálně pětiminutovém obratu.
+  const fleets={"22":[],"63":[]};
+  result.forEach(trip=>{
+    const fleet=fleets[trip.line];
+    let vehicle=fleet.find(v=>v.terminal===trip.dir.from && v.availableAt<=trip.time);
+    if(!vehicle){
+      vehicle={id:trip.line+"-"+String(fleet.length+1).padStart(2,"0"),terminal:trip.dir.from,availableAt:0};
+      fleet.push(vehicle);
+    }
+    trip.vehicle=vehicle.id;
+    vehicle.terminal=trip.dir.to;
+    vehicle.availableAt=trip.arrival+5;
+  });
+  return result;
 }
 let departures=buildDepartures();
 function getTripPosition(trip, now) {
@@ -42,10 +57,10 @@ function getTripPosition(trip, now) {
   return {stop:current[0],next:next[0],progress:fraction,atStop:fraction===0,elapsed};
 }
 function activeTrips(now) {
-  return departures.map((trip,i)=>({...trip,position:getTripPosition(trip,now),vehicle:"DPMA "+trip.line+" · "+String(i+1).padStart(2,"0")})).filter(t=>t.position);
+  return departures.map((trip,i)=>({...trip,position:getTripPosition(trip,now),vehicle:trip.vehicle})).filter(t=>t.position);
 }
 function getNext(now) { return departures.filter(d=>d.time>=now).slice(0,8); }
-function updateClock() {
+function pragueMinutes() {\n  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());\n  const h=Number(parts.find(p=>p.type==="hour").value),m=Number(parts.find(p=>p.type==="minute").value);\n  return h*60+m;\n}\nfunction updateClock() {
   const d=new Date();
   $("clock").textContent=new Intl.DateTimeFormat("cs-CZ",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Europe/Prague"}).format(d);
   $("dateLabel").textContent=new Intl.DateTimeFormat("cs-CZ",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Prague"}).format(d);
@@ -66,7 +81,7 @@ function renderCompact(next,now) {
   host.innerHTML=next.slice(0,7).map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.dir.to+'</b><small>'+d.dir.from+' · '+(d.time-now===0?"odjezd nyní":"za "+(d.time-now)+" min")+'</small></span></div>').join("");
 }
 function renderVehicles(active) {
-  const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' <span style="color:#999;font-weight:500">· '+v.vehicle.split("· ")[1]+'</span></b><small>'+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
+  const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' <span style="color:#999;font-weight:500">· '+v.vehicle+'</span></b><small>'+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
   $("vehicleGrid").innerHTML=html;$("fullVehicleGrid").innerHTML=html;
   $("vehicleUpdated").textContent="Aktualizováno "+$("clock").textContent;
 }
@@ -76,7 +91,7 @@ function renderMap(active) {
     {name:"Centrum",x:10,y:21,line:"22"},{name:"Hlavní nádraží",x:25,y:21,line:"22"},{name:"Nové dvory",x:40,y:21,line:"22"},{name:"Lesní",x:54,y:21,line:"22"},{name:"NC Ana",x:68,y:21,line:"22"},{name:"Česká",x:84,y:21,line:"22"},{name:"Nová Čtvrť",x:84,y:49,line:"22"},{name:"Strnadova",x:68,y:49,line:"22"},
     {name:"Lamovská",x:10,y:80,line:"63"},{name:"Nové Mlýny",x:25,y:80,line:"63"},{name:"Novoměstská",x:40,y:80,line:"63"},{name:"Kašparova",x:54,y:80,line:"63"},{name:"Laciná",x:68,y:80,line:"63"},{name:"Okružní",x:84,y:80,line:"63"},{name:"Centrum",x:84,y:60,line:"63"},{name:"OC Euronea",x:68,y:60,line:"63"}
   ];
-  const vehicleDots=active.map(v=>{const route=points.filter(p=>p.line===v.line);const fromIndex=route.findIndex(p=>p.name===v.position.stop);const a=route[Math.max(0,fromIndex)],b=route[Math.min(route.length-1,Math.max(0,fromIndex+1))];if(!a)return "";return '<div class="map-stop vehicle" style="left:'+(a.x+(b.x-a.x)*v.position.progress)+'%;top:'+(a.y+(b.y-a.y)*v.position.progress)+'%"><span class="dot"></span></div>';}).join("");
+  const vehicleDots=active.map(v=>{const route=points.filter(p=>p.line===v.line);const a=route.find(p=>p.name===v.position.stop),b=route.find(p=>p.name===v.position.next)||a;if(!a)return "";return '<div class="map-stop vehicle" style="left:'+(a.x+(b.x-a.x)*v.position.progress)+'%;top:'+(a.y+(b.y-a.y)*v.position.progress)+'%"><span class="dot"></span></div>';}).join("");
   host.innerHTML=points.map(p=>'<div class="map-stop '+(p.line==="63"?"gold":"")+'" style="left:'+p.x+'%;top:'+p.y+'%"><span class="dot"></span><span>'+p.name+'</span></div>').join("")+vehicleDots;
 }
 function renderDeparturesTable(now) {
@@ -89,7 +104,7 @@ function renderDeparturesTable(now) {
 }
 function render() {
   updateClock();
-  const d=new Date(), now=d.getHours()*60+d.getMinutes(), active=activeTrips(now), next=getNext(now);
+  const now=pragueMinutes(), active=activeTrips(now), next=getNext(now);
   renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderDeparturesTable(now);
 }
 function showView(name) {
@@ -99,6 +114,6 @@ function showView(name) {
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
-$("departureFilter").addEventListener("change",()=>renderDeparturesTable(new Date().getHours()*60+new Date().getMinutes()));
+$("departureFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
 render();
 setInterval(render,1000);
