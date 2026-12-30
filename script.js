@@ -60,7 +60,11 @@ function activeTrips(now) {
   return departures.map((trip,i)=>({...trip,position:getTripPosition(trip,now),vehicle:trip.vehicle})).filter(t=>t.position);
 }
 function getNext(now) { return departures.filter(d=>d.time>=now).slice(0,8); }
-function pragueMinutes() {\n  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());\n  const h=Number(parts.find(p=>p.type==="hour").value),m=Number(parts.find(p=>p.type==="minute").value);\n  return h*60+m;\n}\nfunction updateClock() {
+function pragueMinutes() {
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Prague",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const h=Number(parts.find(p=>p.type==="hour").value),m=Number(parts.find(p=>p.type==="minute").value);
+  return h*60+m;
+}\nfunction updateClock() {
   const d=new Date();
   $("clock").textContent=new Intl.DateTimeFormat("cs-CZ",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Europe/Prague"}).format(d);
   $("dateLabel").textContent=new Intl.DateTimeFormat("cs-CZ",{weekday:"long",day:"numeric",month:"long",timeZone:"Europe/Prague"}).format(d);
