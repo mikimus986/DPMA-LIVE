@@ -1,0 +1,8 @@
+{
+  "timezone": "Europe/Prague",
+  "service": {"start":"08:00","lastDeparture":"20:30","weekdayPeak":[["08:00","09:00"],["13:00","17:00"]]},
+  "lines": {
+    "22": {"intervals":{"peak":15,"offPeak":20,"weekend":30},"directions":[{"from":"Centrum","to":"Strnadova","firstDeparture":"08:03","stops":[["Centrum",0],["Hlavní nádraží",1],["Nové dvory",2],["Lesní",3],["NC Ana",5],["Česká",6],["Nová Čtvrť",8],["Strnadova",9]]},{"from":"Strnadova","to":"Centrum","firstDeparture":"08:17","stops":[["Strnadova",0],["Nová Čtvrť",1],["Česká",3],["NC Ana",4],["Lesní",6],["Nové dvory",7],["Centrum",9]]}]},
+    "63": {"intervals":{"peak":25,"offPeak":30,"weekend":30},"directions":[{"from":"Lamovská","to":"OC Euronea","firstDeparture":"08:06","stops":[["Lamovská",0],["Nové Mlýny",1],["Novoměstská",3],["Kašparova",4],["Laciná",5],["Okružní",7],["Centrum",8],["OC Euronea",10]]},{"from":"OC Euronea","to":"Lamovská","firstDeparture":"08:21","stops":[["OC Euronea",0],["Centrum",2],["Okružní",3],["Laciná",5],["Kašparova",6],["Novoměstská",7],["Nové Mlýny",9],["Lamovská",10]]}]}
+  }
+}
