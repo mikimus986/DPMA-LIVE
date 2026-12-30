@@ -19,8 +19,9 @@
         <span><b>DPMA <i>LIVE</i></b><small>MĚSTSKÁ DOPRAVA ANA</small></span>
       </a>
       <div class="side-label">PŘEHLED</div>
-      <button class="nav-item active" data-view="departures"><span class="nav-icon">◷</span> Odjezdy</button>
-      <button class="nav-item" data-view="live"><span class="nav-icon">◉</span> Živý provoz</button>
+      <button class="nav-item active" data-view="live"><span class="nav-icon">◉</span> Živý provoz</button>
+      <button class="nav-item" data-view="departures"><span class="nav-icon">◷</span> Odjezdy</button>
+      <button class="nav-item" data-view="vehicles"><span class="nav-icon">▣</span> Vozidla</button>
       <div class="side-bottom">
         <div class="side-status"><span class="pulse"></span><span><b>Systém v provozu</b><small>Automatická simulace</small></span></div>
         <div class="side-slogan">„Bezpečněji a rychleji po Aně.“</div>
@@ -29,11 +30,11 @@
 
     <main class="main">
       <header class="topbar">
-        <div><div class="eyebrow">DOPRAVNÍ PODNIK MĚSTA ANA</div><h1 id="pageTitle">Odjezdy</h1></div>
+        <div><div class="eyebrow">DOPRAVNÍ PODNIK MĚSTA ANA</div><h1 id="pageTitle">Živý provoz</h1></div>
         <div class="top-right"><div class="clock"><span class="clock-dot"></span><span id="clock">--:--:--</span><small id="dateLabel">Načítání času</small></div><div class="live-pill"><span class="pulse"></span> LIVE</div></div>
       </header>
 
-      <section class="view" id="view-live">
+      <section class="view active" id="view-live">
         <div class="welcome-row">
           <div><h2>Provoz v Aně <span class="gold-dot">●</span></h2><p>Aktuální přehled vozidel podle platných jízdních řádů.</p></div>
           <div class="service-chip"><span class="service-icon">◷</span><span><b id="serviceLabel">Zjišťuji provoz…</b><small id="serviceSub">Linky 22 a 63</small></span></div>
@@ -73,9 +74,17 @@
         </section>
       </section>
 
-      <section class="view active" id="view-departures">
+      <section class="view" id="view-departures">
         <div class="page-intro"><div><h2>Odjezdový přehled</h2><p>Vždy 10 nejbližších odjezdů. Výběrem zastávky zobrazíš spoje právě tam.</p></div><div class="departure-controls"><label class="select-wrap"><span>ZASTÁVKA</span><select id="stopFilter"><option value="Centrum" selected>Centrum</option></select></label><label class="select-wrap"><span>LINKA</span><select id="departureFilter"><option value="all">Všechny linky</option><option value="22">Linka 22</option><option value="63">Linka 63</option></select></label></div></div>
         <section class="panel"><div class="table-wrap"><table class="departure-table"><thead><tr><th>ČAS</th><th>LINKA</th><th>SMĚR</th><th>ZASTÁVKA</th><th>VOZIDLO</th><th>STAV</th></tr></thead><tbody id="departureRows"></tbody></table></div></section>
+      </section>
+
+      <section class="view" id="view-vehicles">
+        <div class="page-intro"><div><h2>Vozidla</h2><p>Přehled vozidel právě zařazených do provozu na linkách 22 a 63.</p></div></div>
+        <section class="panel vehicles-panel">
+          <div class="panel-heading"><div><span class="eyebrow">AUTOMATICKÉ SLEDOVÁNÍ</span><h3>Vozidla právě v provozu</h3></div><span class="subtle" id="vehicleUpdated">Aktualizace každou sekundu</span></div>
+          <div id="fullVehicleGrid" class="vehicle-grid"><div class="empty-state">Načítám provoz…</div></div>
+        </section>
       </section>
 
       <footer><span>© DPMA · Městská doprava Ana</span><span>DPMA LIVE <b>●</b> Automatický provoz</span></footer>
