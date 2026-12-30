@@ -21,3 +21,5 @@
 .vehicle-info b .vehicle-code{display:inline;margin-left:5px;font-size:9px;font-weight:600;opacity:.62;vertical-align:1px}
 .dep-destination small .fleet-inline{display:inline;color:#777;font-size:9px}
 .departure-table td:nth-child(5) .vehicle-code{display:inline;margin-left:5px;font-size:9px;font-weight:600;opacity:.62}
+
+.dep-destination small .vehicle-code{display:inline;margin-left:4px;opacity:.62}
