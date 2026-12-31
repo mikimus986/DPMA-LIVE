@@ -57,11 +57,11 @@ function stableHash(value) {
 function delayForTrip(trip) {
   const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time);
   const bucket=seed%100, value=(seed>>>7)%1000;
-  if(bucket<50)return 0;
-  if(bucket<70)return 1+(value%3);
+  if(bucket<60)return 0;
+  if(bucket<75)return 1+(value%3);
   if(bucket<85)return 4+(value%4);
-  if(bucket<95)return 8+(value%3);
-  return 11+(value%10);
+  if(bucket<90)return 8+(value%4);
+  return 12+(value%9);
 }
 function getTripPosition(trip, now) {
   const elapsed=now-trip.time, stops=trip.dir.stops, delay=trip.delayMinutes||0;
@@ -86,8 +86,9 @@ function getStopDepartures(now,stop,lineFilter) {
   if(lineFilter!=="all"&&trip.line!==lineFilter)return;
   trip.dir.stops.slice(0,-1).forEach(([name,offset])=>{
    if(stop!=="all"&&name!==stop)return;
-   const time=trip.time+offset;
-   if(time>=now)events.push({time,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,vehicleId:trip.vehicleId,type:trip.vehicleType});
+   const delay=trip.delayMinutes||0;
+   const time=trip.time+offset+(offset>0?delay:0);
+   if(time>=now)events.push({time,delay,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,vehicleId:trip.vehicleId,type:trip.vehicleType});
   });
  });
  return events.sort((a,b)=>a.time-b.time).slice(0,10);
@@ -184,7 +185,7 @@ function renderVehicleDetail(active) {
 function renderDeparturesTable(now) {
  const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"Centrum";
  const list=getStopDepartures(now,stop,line);
- $("departureRows").innerHTML=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="63"?"gold":"")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag">PLÁNOVÁNO</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
+ $("departureRows").innerHTML=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="63"?"gold":"")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag '+(d.delay===0?'on-time':d.delay<=7?'minor':'major')+'">'+(d.delay===0?'Včas':'+'+d.delay+' min')+'</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
 }
 function populateStopFilter() {
  const select=$("stopFilter"),current=select.value||"Centrum";
