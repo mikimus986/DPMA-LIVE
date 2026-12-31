@@ -37,16 +37,27 @@ function buildDepartures() {
   const fleet=[];
   trips.forEach(trip=>{
    const terminal=trip.dir.from;
-   let v=fleet.find(x=>x.terminal===terminal&&x.availableAt<=trip.time);
-   if(!v){
+   // Reuse the vehicle assigned to this terminal even if it is running late.
+   // Never create another course just because the assigned vehicle is delayed.
+   let v=fleet.filter(x=>x.terminal===terminal).sort((a,b)=>a.availableAt-b.availableAt)[0];
+   if(!v&&fleet.length<2){
     v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal,availableAt:0};
     fleet.push(v);
    }
-   trip.vehicleId=v.id;
-   v.terminal=trip.dir.to;
-   // Vehicle allocation follows the scheduled running time and terminal break.
-   // Simulated delays must not create additional phantom courses.
-   v.availableAt=trip.arrival+5;
+   if(v){
+    trip.scheduledTime=trip.time;
+    // The departure is postponed until the vehicle has arrived and rested.
+    trip.time=Math.max(trip.time,v.availableAt);
+    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
+    trip.vehicleId=v.id;
+    const lastIndex=trip.dir.stops.length-1;
+    const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
+    v.terminal=trip.dir.to;
+    v.availableAt=trip.arrival+finalDelay+5;
+   }else{
+    // Safety fallback for an inconsistent timetable; do not create course 03+.
+    trip.vehicleId=line+"-01";
+   }
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=(cfg.fleetNumbers||[]).slice();
