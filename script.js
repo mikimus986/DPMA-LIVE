@@ -126,7 +126,29 @@ function getTripPosition(trip,now) {
   const current=stops[index],next=stops[Math.min(index+1,stops.length-1)];
   const start=timeline.actualTimes[index],end=timeline.actualTimes[Math.min(index+1,stops.length-1)];
   const progress=end===start?0:Math.max(0,Math.min(1,(now-start)/(end-start)));
-  return {stop:current[0],next:next[0],progress,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:timeline.delays[index]};
+  let mapX=null,mapY=null,mapAngle=null;
+  if(trip.line==="63"){
+    const forward=[
+      [[1102,319],[998,319]],
+      [[998,319],[1012,363]],
+      [[1012,363],[1077,436]],
+      [[1077,436],[1080,525]],
+      [[1080,525],[1078,611]],
+      [[1078,611],[966,640],[967,710]],
+      [[967,710],[967,660],[889,600],[867,607],[830,607]]
+    ];
+    const reverse=trip.dir.from==="OC Euronea";
+    let leg=forward[index]||forward[forward.length-1];
+    if(reverse)leg=leg.slice().reverse();
+    const lengths=[];let total=0;
+    for(let k=1;k<leg.length;k++){const d=Math.hypot(leg[k][0]-leg[k-1][0],leg[k][1]-leg[k-1][1]);lengths.push(d);total+=d;}
+    let target=total*progress,segment=0;
+    while(segment<lengths.length-1&&target>lengths[segment]){target-=lengths[segment];segment++;}
+    const a=leg[segment],b=leg[segment+1],f=lengths[segment]?target/lengths[segment]:0;
+    mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
+    mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  }
+  return {stop:current[0],next:next[0],progress,mapX,mapY,mapAngle,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:timeline.delays[index]};
 }
 function activeTrips(now) {
  const active=departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
@@ -221,8 +243,8 @@ function renderMap(active) {
   const vehicleDots=active.map(v=>{
     const a=byName.get(v.position.stop),b=byName.get(v.position.next)||a;
     if(!a)return "";
-    const x=a.x+(b.x-a.x)*v.position.progress,y=a.y+(b.y-a.y)*v.position.progress;
-    const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    const x=v.position.mapX??(a.x+(b.x-a.x)*v.position.progress),y=v.position.mapY??(a.y+(b.y-a.y)*v.position.progress);
+    const angle=v.position.mapAngle??Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
     return '<button type="button" class="map-vehicle line-'+v.line+'" data-vehicle-id="'+v.vehicleId+'" aria-label="Podrobnosti vozidla linky '+v.line+', '+v.vehicle+'" style="left:'+(x/2048*100)+'%;top:'+(y/1245*100)+'%"><span class="vehicle-arrow" style="transform:rotate('+angle+'deg)">➤</span><b>'+v.line+'</b></button>';
   }).join("");
   const stop=points.find(p=>p.name===selectedStop);
