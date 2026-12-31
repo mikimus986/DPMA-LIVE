@@ -210,8 +210,8 @@ function renderMap(active) {
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
-    "22":"M967 710 L1030 715 L1029 772 L1209 784 L1431 784 L1581 685 L1590 680 L1648 503 L1730 454 L1785 435 L1785 393",
-    "63":"M1102 319 L998 319 L1012 363 L1077 436 L1080 525 L1078 611 L967 710 L830 607"
+    "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
+    "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710"
   };
   const route=selectedLine?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
