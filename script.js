@@ -24,26 +24,42 @@ function dateSeed() {
 function buildDepartures() {
  const weekend=todayIsWeekend(),result=[];
  Object.entries(timetable).forEach(([line,dirs])=>{
-  const fleet=[];
   dirs.forEach(dir=>{
    let t=mins(weekend?dir.weekendFirst:dir.weekdayFirst),guard=0;
    while(t<=mins(serviceConfig.lastDeparture||"20:30")&&guard++<100){
     const interval=intervalFor(line,t,weekend);
-    result.push({line,dir,time:t,interval,arrival:t+dir.stops[dir.stops.length-1][1]});t+=interval;
+    const trip={line,dir,time:t,interval,arrival:t+dir.stops[dir.stops.length-1][1]};
+    trip.delayMinutes=delayForTrip(trip);
+    result.push(trip);t+=interval;
    }
   });
-  const trips=result.filter(x=>x.line===line).sort((a,b)=>a.time-b.time);
+  const trips=result.filter(x=>x.line===line).sort((a,b)=>a.time-b.time||a.dir.id.localeCompare(b.dir.id));
+  const fleet=[];
   trips.forEach(trip=>{
-   let v=fleet.find(x=>x.terminal===trip.dir.from&&x.availableAt<=trip.time);
-   if(!v){v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal:trip.dir.from,availableAt:0};fleet.push(v);}
-   trip.vehicleId=v.id;v.terminal=trip.dir.to;v.availableAt=trip.arrival+5;
+   const terminal=trip.dir.from;
+   let v=fleet.find(x=>x.terminal===terminal&&x.availableAt<=trip.time);
+   if(!v){
+    v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal,availableAt:0};
+    fleet.push(v);
+   }
+   trip.vehicleId=v.id;
+   const lastIndex=trip.dir.stops.length-1;
+   const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
+   v.terminal=trip.dir.to;
+   v.availableAt=trip.arrival+finalDelay+5;
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
-  const numbers=seededShuffle(cfg.fleetNumbers||[],dateSeed()+Number(line));
-  fleet.forEach((v,i)=>{v.fleetNumber=numbers[i%numbers.length]||"—";v.type=cfg.type;});
-  trips.forEach(trip=>{const v=fleet.find(x=>x.id===trip.vehicleId);trip.fleetNumber=v.fleetNumber;trip.vehicleType=v.type;trip.delayMinutes=delayForTrip(trip);});
+  const numbers=(cfg.fleetNumbers||[]).slice();
+  fleet.forEach((v,i)=>{
+   v.fleetNumber=numbers[i]??(line==="22"?2718+i-numbers.length:2601+i);
+   v.type=cfg.type;
+  });
+  trips.forEach(trip=>{
+   const v=fleet.find(x=>x.id===trip.vehicleId);
+   trip.fleetNumber=v.fleetNumber;trip.vehicleType=v.type;
+  });
  });
- return result.sort((a,b)=>a.time-b.time);
+ return result.sort((a,b)=>a.time-b.time||a.line.localeCompare(b.line));
 }
 let departures=[];
 let selectedVehicleId=null;
@@ -89,7 +105,13 @@ function getTripPosition(trip,now) {
   return {stop:current[0],next:next[0],progress,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:delayAtStop(trip,index,now)};
 }
 function activeTrips(now) {
-  return departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
+ const active=departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
+ const byVehicle=new Map();
+ active.forEach(trip=>{
+  const previous=byVehicle.get(trip.vehicleId);
+  if(!previous||trip.time>previous.time)byVehicle.set(trip.vehicleId,trip);
+ });
+ return [...byVehicle.values()];
 }
 function getStopDepartures(now,stop,lineFilter) {
  const events=[];
@@ -242,8 +264,8 @@ async function initialize() {
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 $("mapStops").addEventListener("click",event=>{
-  const vehicle=event.target.closest("[data-vehicle-id]");
   if(suppressMapClick){suppressMapClick=false;return;}
+  const vehicle=event.target.closest("[data-vehicle-id]");
   if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-63")?"63":"22";selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
   const stop=event.target.closest("[data-stop]");
   if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
@@ -297,7 +319,7 @@ mapViewport.addEventListener("wheel",event=>{
  event.preventDefault();zoomMapAt(event.deltaY<0?1.15:0.87,event.clientX,event.clientY);
 },{passive:false});
 mapViewport.addEventListener("pointerdown",event=>{
- if(event.target.closest(".map-zoom-controls,.vehicle-detail"))return;
+ if(event.target.closest(".map-zoom-controls,.vehicle-detail,.map-stop-icon,.map-vehicle,.map-stop-popup"))return;
  mapViewport.setPointerCapture(event.pointerId);
  mapPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
  if(mapPointers.size===1){
