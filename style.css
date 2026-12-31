@@ -23,3 +23,17 @@
 .departure-table td:nth-child(5) .vehicle-code{display:inline;margin-left:5px;font-size:9px;font-weight:600;opacity:.62}
 
 .dep-destination small .vehicle-code{display:inline;margin-left:4px;opacity:.62}
+
+
+.map-stop.vehicle{border:0;padding:0;background:transparent;cursor:pointer;z-index:7}
+.map-stop.vehicle:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:50%}
+.vehicle-detail{position:absolute;z-index:10;right:12px;bottom:12px;width:min(310px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff;border:1px solid #e6e1d8;border-top:4px solid var(--red);border-radius:11px;padding:16px;box-shadow:0 8px 28px #17191e30}
+.vehicle-detail-close{position:sticky;float:right;top:0;border:0;background:#f1f1f3;color:#555;border-radius:50%;width:27px;height:27px;font-size:20px;line-height:1;cursor:pointer}
+.vehicle-detail h3{font:800 21px Manrope;margin:7px 0 2px;color:var(--red)}
+.vehicle-detail-course{font:800 13px Manrope;color:#98752f;margin-bottom:8px}
+.vehicle-detail-type{font-size:11px;font-weight:700;color:#454851}
+.vehicle-detail-route{font-size:10px;color:#858994;margin-top:5px}
+.vehicle-detail-heading{font:800 11px Manrope;margin:16px 0 7px;padding-top:11px;border-top:1px solid #eee}
+.vehicle-timetable-row{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid #f0f0f1;font-size:10px}
+.vehicle-timetable-row b{font:800 11px Manrope;color:#333}
+@media(max-width:700px){.vehicle-detail{right:7px;bottom:7px;width:min(290px,calc(100% - 14px));max-height:75%}}
