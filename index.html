@@ -49,15 +49,11 @@
 
         <div class="content-grid">
           <section class="panel map-panel">
-            <div class="panel-heading"><div><span class="eyebrow">SCHEMATICKÉ ZOBRAZENÍ</span><h3>Linkové vedení</h3></div><div class="map-legend"><span><i class="legend-line red"></i>22</span><span><i class="legend-line gold"></i>63</span></div></div>
-            <div class="schematic" id="schematic">
-              <svg class="route-lines" viewBox="0 0 760 390" preserveAspectRatio="none" aria-hidden="true">
-                <path class="route route-22" d="M75 82 L190 82 L300 82 L410 82 L520 82 L635 82 L635 190 L520 190 L410 190"/>
-                <path class="route route-63" d="M75 310 L190 310 L300 310 L410 310 L520 310 L635 310 L635 220 L520 220 L410 220"/>
-              </svg>
-              <div class="map-label label-22">LINKA 22</div><div class="map-label label-63">LINKA 63</div>
+            <div class="panel-heading"><div><span class="eyebrow">SCHEMATICKÉ ZOBRAZENÍ</span><h3>Linkové vedení</h3></div><div class="map-legend"><button type="button" class="map-line-toggle line-22" data-line-toggle="22" aria-pressed="false"><i class="legend-line"></i>22</button><button type="button" class="map-line-toggle line-63" data-line-toggle="63" aria-pressed="false"><i class="legend-line"></i>63</button></div></div>
+            <div class="schematic" id="schematic" aria-label="Schematická mapa města Ana">
+              <img class="map-background" src="map.svg" alt="Základní mapa ulic města Ana">
               <div id="mapStops" class="map-stops"></div>
-              <div class="map-note">Schéma tras · poloha vozidel je simulovaná podle jízdního řádu</div>
+              <div class="map-note">Vyber linku pro zobrazení její trasy</div>
             </div>
             <div class="map-footer"><span><i class="legend-dot red"></i> Centrum – Strnadova</span><span><i class="legend-dot gold"></i> Lamovská – OC Euronea</span></div>
           </section>
