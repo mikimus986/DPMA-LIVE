@@ -113,3 +113,11 @@
 .map-zoom-controls button{width:34px;height:34px;border:1px solid #ffffff80;border-radius:7px;background:#fff;color:#34363b;box-shadow:0 2px 8px #0004;font:700 21px Manrope;cursor:pointer}
 .map-zoom-controls button:last-child{font-size:18px}
 .map-stop-icon{opacity:1;visibility:visible}
+
+/* Crisp vector map and mouse/touch pan + pinch zoom */
+.schematic{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.schematic:active{cursor:grabbing}
+.map-stage{transform-origin:50% 50%;backface-visibility:hidden}
+.map-background{image-rendering:auto}
+.map-route-overlay{shape-rendering:geometricPrecision}
+.map-stop-icon,.map-vehicle,.map-stop-popup{user-select:none;-webkit-user-select:none}
