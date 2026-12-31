@@ -46,7 +46,9 @@ function buildDepartures() {
  return result.sort((a,b)=>a.time-b.time);
 }
 let departures=[];
-let selectedVehicleId=null;\nlet selectedLine=null;\nlet selectedStop=null;
+let selectedVehicleId=null;
+let selectedLine=null;
+let selectedStop=null;
 function stableHash(value) {
   let hash=2166136261;
   for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}
