@@ -37,3 +37,11 @@
 .vehicle-timetable-row{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid #f0f0f1;font-size:10px}
 .vehicle-timetable-row b{font:800 11px Manrope;color:#333}
 @media(max-width:700px){.vehicle-detail{right:7px;bottom:7px;width:min(290px,calc(100% - 14px));max-height:75%}}
+
+.vehicle-detail-status{float:right;position:relative;z-index:2;margin:0 34px 0 8px}
+.vehicle-delay-status{display:inline-block;padding:5px 9px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.2px}
+.vehicle-delay-status.on-time{background:#e8f5ee;color:#238252}
+.vehicle-delay-status.minor{background:#fff1dc;color:#a86a13}
+.vehicle-delay-status.major{background:#fbe8e9;color:#b32635}
+.vehicle-timetable-row.passed{opacity:.42;color:#8c8f96}
+.vehicle-timetable-row.passed b{color:#9699a1}
