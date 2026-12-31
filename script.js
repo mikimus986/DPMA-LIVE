@@ -46,7 +46,7 @@ function buildDepartures() {
  return result.sort((a,b)=>a.time-b.time);
 }
 let departures=[];
-let selectedVehicleId=null;
+let selectedVehicleId=null;\nlet selectedLine=null;\nlet selectedStop=null;
 function stableHash(value) {
   let hash=2166136261;
   for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}
@@ -124,13 +124,45 @@ function renderVehicles(active) {
 function renderMap(active) {
   const host=$("mapStops");
   const points=[
-    {name:"Centrum",x:10,y:21,line:"22"},{name:"Hlavní nádraží",x:25,y:21,line:"22"},{name:"Nové dvory",x:40,y:21,line:"22"},{name:"Lesní",x:54,y:21,line:"22"},{name:"NC Ana",x:68,y:21,line:"22"},{name:"Česká",x:84,y:21,line:"22"},{name:"Nová Čtvrť",x:84,y:49,line:"22"},{name:"Strnadova",x:68,y:49,line:"22"},
-    {name:"Lamovská",x:10,y:80,line:"63"},{name:"Nové Mlýny",x:25,y:80,line:"63"},{name:"Novoměstská",x:40,y:80,line:"63"},{name:"Kašparova",x:54,y:80,line:"63"},{name:"Laciná",x:68,y:80,line:"63"},{name:"Okružní",x:84,y:80,line:"63"},{name:"Centrum",x:84,y:60,line:"63"},{name:"OC Euronea",x:68,y:60,line:"63"}
+    {name:"Centrum",x:967,y:710,lines:["22","63"]},
+    {name:"Hlavní nádraží",x:1029,y:772,lines:["22"]},
+    {name:"Nové dvory",x:1209,y:784,lines:["22"]},
+    {name:"Lesní",x:1431,y:784,lines:["22"]},
+    {name:"NC Ana",x:1581,y:685,lines:["22"]},
+    {name:"Česká",x:1648,y:503,lines:["22"]},
+    {name:"Nová Čtvrť",x:1730,y:454,lines:["22"]},
+    {name:"Strnadova",x:1785,y:393,lines:["22"]},
+    {name:"Lamovská",x:1102,y:319,lines:["63"]},
+    {name:"Nové Mlýny",x:998,y:319,lines:["63"]},
+    {name:"Novoměstská",x:1012,y:363,lines:["63"]},
+    {name:"Kašparova",x:1077,y:436,lines:["63"]},
+    {name:"Laciná",x:1080,y:525,lines:["63"]},
+    {name:"Okružní",x:1078,y:611,lines:["63"]},
+    {name:"OC Euronea",x:830,y:607,lines:["63"]}
   ];
-  const vehicleDots=active.map(v=>{const route=points.filter(p=>p.line===v.line);const a=route.find(p=>p.name===v.position.stop),b=route.find(p=>p.name===v.position.next)||a;if(!a)return "";const x=a.x+(b.x-a.x)*v.position.progress,y=a.y+(b.y-a.y)*v.position.progress,angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;return '<button type="button" class="map-stop vehicle" data-vehicle-id="'+v.vehicleId+'" aria-label="Podrobnosti vozidla linky '+v.line+', '+v.vehicle+'" style="left:'+x+'%;top:'+y+'%"><span class="vehicle-arrow" style="transform:rotate('+angle+'deg)">➤</span></button>';}).join("");
-  host.innerHTML=points.map(p=>'<div class="map-stop '+(p.line==="63"?"gold":"")+'" style="left:'+p.x+'%;top:'+p.y+'%"><span class="dot"></span><span>'+p.name+'</span></div>').join("")+vehicleDots;
+  const byName=new Map(points.map(p=>[p.name,p]));
+  const routePaths={
+    "22":"M967 710 L1030 715 L1029 772 L1209 784 L1431 784 L1581 685 L1590 680 L1648 503 L1730 454 L1785 435 L1785 393",
+    "63":"M1102 319 L998 319 L1012 363 L1077 436 L1080 525 L1078 611 L967 710 L830 607"
+  };
+  const route=selectedLine?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
+  const stopButtons=points.map(p=>{
+    const active=p.lines.includes(selectedLine);
+    return '<button type="button" class="map-stop-icon '+(active?'on-selected-route':'')+(selectedStop===p.name?' selected':'')+'" data-stop="'+p.name+'" style="left:'+(p.x/2048*100)+'%;top:'+(p.y/1245*100)+'%" aria-label="Zastávka '+p.name+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14H5zM8 17v4m8-4v4M8 7h8m-8 4h8" /></svg></button>';
+  }).join("");
+  const vehicleDots=active.map(v=>{
+    const a=byName.get(v.position.stop),b=byName.get(v.position.next)||a;
+    if(!a)return "";
+    const x=a.x+(b.x-a.x)*v.position.progress,y=a.y+(b.y-a.y)*v.position.progress;
+    const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+    return '<button type="button" class="map-vehicle line-'+v.line+'" data-vehicle-id="'+v.vehicleId+'" aria-label="Podrobnosti vozidla linky '+v.line+', '+v.vehicle+'" style="left:'+(x/2048*100)+'%;top:'+(y/1245*100)+'%"><span class="vehicle-arrow" style="transform:rotate('+angle+'deg)">➤</span><b>'+v.line+'</b></button>';
+  }).join("");
+  const stop=points.find(p=>p.name===selectedStop);
+  const popup=stop?'<div class="map-stop-popup" style="left:'+(stop.x/2048*100)+'%;top:'+(stop.y/1245*100)+'%"><button type="button" class="stop-popup-close" aria-label="Zavřít">×</button><b>'+stop.name+'</b><small>Jezdí zde linky</small><div>'+stop.lines.map(n=>'<button type="button" class="popup-line line-'+n+'" data-popup-line="'+n+'">'+n+'</button>').join("")+'</div></div>':'';
+  host.innerHTML=route+stopButtons+vehicleDots+popup;
+  host.querySelectorAll("[data-popup-line]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();selectedLine=b.dataset.popupLine;selectedStop=null;selectedVehicleId=null;updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));const panel=$("vehicleDetail");if(panel)panel.remove();}));
+  host.querySelector(".stop-popup-close")?.addEventListener("click",e=>{e.stopPropagation();selectedStop=null;renderMap(activeTrips(pragueMinutes()));});
 }
-
 function renderVehicleDetail(active) {
   const schematic=$("schematic");
   let panel=$("vehicleDetail");
@@ -145,7 +177,7 @@ function renderVehicleDetail(active) {
   }).join("");
   const status=delay===0?'<span class="vehicle-delay-status on-time">Včas</span>': '<span class="vehicle-delay-status '+(delay<=10?'minor':'major')+'">+'+delay+' min</span>';
   panel.innerHTML='<button type="button" class="vehicle-detail-close" aria-label="Zavřít">×</button><div class="vehicle-detail-status">'+status+'</div><div class="eyebrow">PODROBNOSTI VOZIDLA</div><h3>Linka '+vehicle.line+'</h3><div class="vehicle-detail-course">Kurz '+vehicle.vehicleId+'</div><div class="vehicle-detail-type">'+vehicle.vehicleType+' · '+vehicle.vehicle+'</div><div class="vehicle-detail-route">'+vehicle.dir.from+' → '+vehicle.dir.to+'</div><div class="vehicle-detail-heading">Jízdní řád vozidla</div><div class="vehicle-timetable">'+rows+'</div>';
-  panel.querySelector(".vehicle-detail-close").addEventListener("click",()=>{selectedVehicleId=null;panel.remove();});
+  panel.querySelector(".vehicle-detail-close").addEventListener("click",()=>{selectedVehicleId=null;selectedLine=null;selectedStop=null;panel.remove();updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));});
 }
 function renderDeparturesTable(now) {
  const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"Centrum";
@@ -158,10 +190,10 @@ function populateStopFilter() {
  select.innerHTML=stops.map(s=>'<option value="'+s+'">'+s+'</option>').join("");
  select.value=stops.includes(current)?current:(stops.includes("Centrum")?"Centrum":stops[0]||"");
 }
-function render() {
+function updateMapLineButtons(){document.querySelectorAll("[data-line-toggle]").forEach(b=>{const on=b.dataset.lineToggle===selectedLine;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});}\nfunction render() {
   updateClock();
   const now=pragueMinutes(), active=activeTrips(now), next=getNext(now);
-  renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderVehicleDetail(active);renderDeparturesTable(now);
+  renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderVehicleDetail(active);updateMapLineButtons();renderDeparturesTable(now);
 }
 function showView(name) {
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
@@ -190,7 +222,22 @@ async function initialize() {
   render();
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-$("mapStops").addEventListener("click",event=>{const marker=event.target.closest("[data-vehicle-id]");if(!marker)return;selectedVehicleId=marker.dataset.vehicleId;renderVehicleDetail(activeTrips(pragueMinutes()));});
+$("mapStops").addEventListener("click",event=>{
+  const vehicle=event.target.closest("[data-vehicle-id]");
+  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedStop=null;renderVehicleDetail(activeTrips(pragueMinutes()));return;}
+  const stop=event.target.closest("[data-stop]");
+  if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
+  if(event.target.closest(".map-stop-popup"))return;
+  selectedLine=null;selectedStop=null;selectedVehicleId=null;
+  const panel=$("vehicleDetail");if(panel)panel.remove();
+  updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));
+});
+document.querySelectorAll("[data-line-toggle]").forEach(button=>button.addEventListener("click",()=>{
+  const line=button.dataset.lineToggle;
+  selectedLine=selectedLine===line?null:line;selectedStop=null;selectedVehicleId=null;
+  const panel=$("vehicleDetail");if(panel)panel.remove();
+  updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));
+}));
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
 $("departureFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
 $("stopFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
