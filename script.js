@@ -337,7 +337,8 @@ function applyMapTransform(){
  const stage=$("mapStage");if(!stage)return;
  clampMapOffset();
  stage.style.transform="translate("+mapOffsetX+"px,"+mapOffsetY+"px) scale("+mapScale+")";
- stage.style.setProperty("--marker-scale",String(1/Math.pow(mapScale,1.35)));
+ const desktopMarkers=window.matchMedia("(min-width: 701px)").matches;
+ stage.style.setProperty("--marker-scale",String(1/(desktopMarkers?mapScale:Math.pow(mapScale,1.35))));
 }
 function zoomMapAt(factor,x,y){
  const rect=mapViewport.getBoundingClientRect(),cx=x-rect.left,cy=y-rect.top,old=mapScale;
