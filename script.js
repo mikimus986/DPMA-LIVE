@@ -72,37 +72,48 @@ function stableHash(value) {
 }
 function delayForTrip(trip) {
   const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time);
-  const bucket=seed%100, value=(seed>>>7)%1000;
+  const bucket=seed%100,value=(seed>>>7)%1000;
   if(bucket<60)return 0;
   if(bucket<75)return 1+(value%3);
   if(bucket<85)return 4+(value%4);
-  if(bucket<90)return 8+(value%4);
-  return 12+(value%9);
+  return 8+(value%3);
+}
+function buildTripTimeline(trip) {
+  const stops=trip.dir.stops,actualTimes=[trip.time],delays=[0];
+  let delay=0;
+  for(let i=1;i<stops.length;i++){
+    const scheduled=trip.time+stops[i][1];
+    if(i===1) delay=delayForTrip(trip);
+    else {
+      const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time+"|change|"+i);
+      const change=[-2,0,2][seed%3];
+      delay=Math.max(0,Math.min(10,delay+change));
+    }
+    const actual=Math.max(actualTimes[i-1]+1,scheduled+delay);
+    delay=Math.max(0,Math.min(10,actual-scheduled));
+    actualTimes.push(actual);
+    delays.push(delay);
+  }
+  return {actualTimes,delays};
 }
 function delayAtStop(trip,index,now) {
-  if(index<=0||now<trip.time)return 0;
-  const key=dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time;
-  let delay=delayForTrip(trip);
-  for(let i=2;i<=index;i++){
-    const seed=stableHash(key+"|change|"+i);
-    const change=[-2,-1,0,1,2,2][seed%6];
-    const previousOffset=trip.dir.stops[i-1][1],offset=trip.dir.stops[i][1];
-    const minimum=Math.max(0,delay-(offset-previousOffset-1));
-    delay=Math.max(minimum,Math.min(20,delay+change));
+  const timeline=buildTripTimeline(trip);
+  if(index<0||now<timeline.actualTimes[index])return 0;
+  let current=0;
+  for(let i=0;i<timeline.actualTimes.length;i++){
+    if(now>=timeline.actualTimes[i])current=i;else break;
   }
-  return delay;
+  return timeline.delays[Math.min(current,timeline.delays.length-1)];
 }
 function getTripPosition(trip,now) {
-  const stops=trip.dir.stops;
-  if(now<trip.time)return null;
-  const actualTimes=stops.map(([name,offset],index)=>trip.time+offset+delayAtStop(trip,index,now));
-  if(now>actualTimes[actualTimes.length-1])return null;
+  const timeline=buildTripTimeline(trip),stops=trip.dir.stops;
+  if(now<trip.time||now>timeline.actualTimes[timeline.actualTimes.length-1])return null;
   let index=0;
-  while(index<stops.length-1&&now>=actualTimes[index+1])index++;
+  while(index<stops.length-1&&now>=timeline.actualTimes[index+1])index++;
   const current=stops[index],next=stops[Math.min(index+1,stops.length-1)];
-  const start=actualTimes[index],end=actualTimes[Math.min(index+1,stops.length-1)];
+  const start=timeline.actualTimes[index],end=timeline.actualTimes[Math.min(index+1,stops.length-1)];
   const progress=end===start?0:Math.max(0,Math.min(1,(now-start)/(end-start)));
-  return {stop:current[0],next:next[0],progress,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:delayAtStop(trip,index,now)};
+  return {stop:current[0],next:next[0],progress,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:timeline.delays[index]};
 }
 function activeTrips(now) {
  const active=departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
@@ -117,9 +128,15 @@ function getStopDepartures(now,stop,lineFilter) {
  const events=[];
  departures.forEach(trip=>{
   if(lineFilter!=="all"&&trip.line!==lineFilter)return;
+  const timeline=buildTripTimeline(trip);
+  let currentIndex=-1;
+  for(let i=0;i<timeline.actualTimes.length;i++){
+   if(now>=timeline.actualTimes[i])currentIndex=i;else break;
+  }
+  const currentDelay=currentIndex>=1?timeline.delays[currentIndex]:0;
   trip.dir.stops.slice(0,-1).forEach(([name,offset],index)=>{
    if(stop!=="all"&&name!==stop)return;
-   const delay=delayAtStop(trip,index,now);
+   const delay=(currentIndex>=1&&index>=currentIndex)?currentDelay:0;
    const time=trip.time+offset+delay;
    if(time>=now)events.push({time,delay,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,vehicleId:trip.vehicleId,type:trip.vehicleType});
   });
@@ -209,8 +226,9 @@ function renderVehicleDetail(active) {
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
   const currentIndex=vehicle.position.index, delay=vehicle.position.delayMinutes||0;
   const rows=vehicle.dir.stops.map(([name,offset],index)=>{
-    const passed=index<currentIndex, stopDelay=delayAtStop(vehicle,index,pragueMinutes()), shownTime=vehicle.time+offset+stopDelay;
-    const delayLabel=(!passed&&stopDelay>0&&index>=1)?'<span class="stop-delay">+'+stopDelay+'</span> ': '';
+    const passed=index<currentIndex;
+    const shownTime=vehicle.time+offset+(index>=currentIndex?delay:0);
+    const delayLabel=(!passed&&delay>0&&index>=currentIndex)?'<span class="stop-delay">+'+delay+'</span> ':'';
     return '<div class="vehicle-timetable-row '+(passed?'passed':'')+'"><span>'+name+'</span><b>'+delayLabel+clockText(shownTime)+'</b></div>';
   }).join("");
   const status=delay===0?'<span class="vehicle-delay-status on-time">Včas</span>': '<span class="vehicle-delay-status '+(delay<=10?'minor':'major')+'">+'+delay+' min</span>';
