@@ -63,19 +63,30 @@ function delayForTrip(trip) {
   if(bucket<90)return 8+(value%4);
   return 12+(value%9);
 }
-function getTripPosition(trip, now) {
-  const elapsed=now-trip.time, stops=trip.dir.stops, delay=trip.delayMinutes||0;
-  const secondOffset=stops[1]?.[1]||0;
-  if(elapsed<0||elapsed>stops[stops.length-1][1]+delay)return null;
-  if(delay>0&&elapsed>=secondOffset&&elapsed<secondOffset+delay){
-    return {stop:stops[1][0],next:stops[2]?.[0]||stops[1][0],progress:0,atStop:true,elapsed,index:1};
+function delayAtStop(trip,index,now) {
+  if(index<=0||now<trip.time)return 0;
+  const key=dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time;
+  let delay=delayForTrip(trip);
+  for(let i=2;i<=index;i++){
+    const seed=stableHash(key+"|change|"+i);
+    const change=[-2,-1,0,1,2,2][seed%6];
+    const previousOffset=trip.dir.stops[i-1][1],offset=trip.dir.stops[i][1];
+    const minimum=Math.max(0,delay-(offset-previousOffset-1));
+    delay=Math.max(minimum,Math.min(20,delay+change));
   }
-  const effectiveElapsed=elapsed>=secondOffset?elapsed-delay:elapsed;
+  return delay;
+}
+function getTripPosition(trip,now) {
+  const stops=trip.dir.stops;
+  if(now<trip.time)return null;
+  const actualTimes=stops.map(([name,offset],index)=>trip.time+offset+delayAtStop(trip,index,now));
+  if(now>actualTimes[actualTimes.length-1])return null;
   let index=0;
-  while(index<stops.length-1&&effectiveElapsed>=stops[index+1][1])index++;
+  while(index<stops.length-1&&now>=actualTimes[index+1])index++;
   const current=stops[index],next=stops[Math.min(index+1,stops.length-1)];
-  const fraction=next[1]===current[1]?0:(effectiveElapsed-current[1])/(next[1]-current[1]);
-  return {stop:current[0],next:next[0],progress:fraction,atStop:fraction===0,elapsed,index};
+  const start=actualTimes[index],end=actualTimes[Math.min(index+1,stops.length-1)];
+  const progress=end===start?0:Math.max(0,Math.min(1,(now-start)/(end-start)));
+  return {stop:current[0],next:next[0],progress,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:delayAtStop(trip,index,now)};
 }
 function activeTrips(now) {
   return departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
@@ -84,10 +95,10 @@ function getStopDepartures(now,stop,lineFilter) {
  const events=[];
  departures.forEach(trip=>{
   if(lineFilter!=="all"&&trip.line!==lineFilter)return;
-  trip.dir.stops.slice(0,-1).forEach(([name,offset])=>{
+  trip.dir.stops.slice(0,-1).forEach(([name,offset],index)=>{
    if(stop!=="all"&&name!==stop)return;
-   const delay=trip.delayMinutes||0;
-   const time=trip.time+offset+(offset>0?delay:0);
+   const delay=delayAtStop(trip,index,now);
+   const time=trip.time+offset+delay;
    if(time>=now)events.push({time,delay,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,vehicleId:trip.vehicleId,type:trip.vehicleType});
   });
  });
@@ -174,10 +185,10 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const delay=vehicle.delayMinutes||0, currentIndex=vehicle.position.index;
+  const currentIndex=vehicle.position.index, delay=vehicle.position.delayMinutes||0;
   const rows=vehicle.dir.stops.map(([name,offset],index)=>{
-    const passed=index<currentIndex, shownTime=vehicle.time+offset+(index>=1?delay:0);
-    const delayLabel=(!passed&&delay>0&&index>=1)?'<span class="stop-delay">+'+delay+'</span> ': '';
+    const passed=index<currentIndex, stopDelay=delayAtStop(vehicle,index,pragueMinutes()), shownTime=vehicle.time+offset+stopDelay;
+    const delayLabel=(!passed&&stopDelay>0&&index>=1)?'<span class="stop-delay">+'+stopDelay+'</span> ': '';
     return '<div class="vehicle-timetable-row '+(passed?'passed':'')+'"><span>'+name+'</span><b>'+delayLabel+clockText(shownTime)+'</b></div>';
   }).join("");
   const status=delay===0?'<span class="vehicle-delay-status on-time">Včas</span>': '<span class="vehicle-delay-status '+(delay<=10?'minor':'major')+'">+'+delay+' min</span>';
@@ -232,6 +243,7 @@ async function initialize() {
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 $("mapStops").addEventListener("click",event=>{
   const vehicle=event.target.closest("[data-vehicle-id]");
+  if(suppressMapClick){suppressMapClick=false;return;}
   if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-63")?"63":"22";selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
   const stop=event.target.closest("[data-stop]");
   if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
@@ -256,40 +268,71 @@ initialize().catch(error=>{
 });
 setInterval(render,1000);
 
-let mapScale=1,mapOffsetX=0,mapOffsetY=0,mapPointers=new Map(),mapGestureStart=null;
+let mapScale=1,mapOffsetX=0,mapOffsetY=0;
+const mapViewport=$("schematic"),mapPointers=new Map();
+let mapPointerStart=null,mapPinchStart=null,suppressMapClick=false;
+function clampMapOffset(){
+ const rect=mapViewport.getBoundingClientRect(),maxX=rect.width*(mapScale-1)/2,maxY=rect.height*(mapScale-1)/2;
+ mapOffsetX=Math.max(-maxX,Math.min(maxX,mapOffsetX));
+ mapOffsetY=Math.max(-maxY,Math.min(maxY,mapOffsetY));
+ if(mapScale===1){mapOffsetX=0;mapOffsetY=0;}
+}
 function applyMapTransform(){
  const stage=$("mapStage");if(!stage)return;
- stage.style.transform="translate("+mapOffsetX+"px,"+mapOffsetY+"px) scale("+mapScale+")";
+ clampMapOffset();
+ stage.style.transform="translate3d("+mapOffsetX+"px,"+mapOffsetY+"px,0) scale("+mapScale+")";
 }
-function changeMapZoom(factor){
- mapScale=Math.max(1,Math.min(4,mapScale*factor));
- if(mapScale===1){mapOffsetX=0;mapOffsetY=0;}
+function zoomMapAt(factor,x,y){
+ const rect=mapViewport.getBoundingClientRect(),cx=x-rect.left-rect.width/2,cy=y-rect.top-rect.height/2,old=mapScale;
+ mapScale=Math.max(1,Math.min(5,mapScale*factor));
+ const ratio=mapScale/old;
+ mapOffsetX=cx-(cx-mapOffsetX)*ratio;mapOffsetY=cy-(cy-mapOffsetY)*ratio;
  applyMapTransform();
 }
+function changeMapZoom(factor){const rect=mapViewport.getBoundingClientRect();zoomMapAt(factor,rect.left+rect.width/2,rect.top+rect.height/2);}
 $("mapZoomIn").addEventListener("click",()=>changeMapZoom(1.25));
 $("mapZoomOut").addEventListener("click",()=>changeMapZoom(0.8));
 $("mapZoomReset").addEventListener("click",()=>{mapScale=1;mapOffsetX=0;mapOffsetY=0;applyMapTransform();});
-const mapViewport=$("schematic");
 mapViewport.addEventListener("wheel",event=>{
- event.preventDefault();
- const rect=mapViewport.getBoundingClientRect(),cx=event.clientX-rect.left-rect.width/2,cy=event.clientY-rect.top-rect.height/2;
- const old=mapScale;mapScale=Math.max(1,Math.min(4,mapScale*(event.deltaY<0?1.15:0.87)));
- const ratio=mapScale/old;mapOffsetX=cx-(cx-mapOffsetX)*ratio;mapOffsetY=cy-(cy-mapOffsetY)*ratio;
- applyMapTransform();
+ event.preventDefault();zoomMapAt(event.deltaY<0?1.15:0.87,event.clientX,event.clientY);
 },{passive:false});
-mapViewport.addEventListener("touchstart",event=>{
- if(event.touches.length===2){
-  const dx=event.touches[0].clientX-event.touches[1].clientX,dy=event.touches[0].clientY-event.touches[1].clientY;
-  mapGestureStart={distance:Math.hypot(dx,dy),scale:mapScale};
+mapViewport.addEventListener("pointerdown",event=>{
+ if(event.target.closest(".map-zoom-controls,.vehicle-detail"))return;
+ mapViewport.setPointerCapture(event.pointerId);
+ mapPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+ if(mapPointers.size===1){
+  mapPointerStart={x:event.clientX,y:event.clientY,offsetX:mapOffsetX,offsetY:mapOffsetY,moved:false};
+  mapPinchStart=null;
+ }else if(mapPointers.size===2){
+  const pts=[...mapPointers.values()],dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
+  mapPinchStart={distance:Math.max(1,Math.hypot(dx,dy)),scale:mapScale,offsetX:mapOffsetX,offsetY:mapOffsetY,midX:(pts[0].x+pts[1].x)/2,midY:(pts[0].y+pts[1].y)/2};
+  mapPointerStart=null;
  }
-},{passive:true});
-mapViewport.addEventListener("touchmove",event=>{
- if(event.touches.length===2&&mapGestureStart){
-  event.preventDefault();
-  const dx=event.touches[0].clientX-event.touches[1].clientX,dy=event.touches[0].clientY-event.touches[1].clientY;
-  mapScale=Math.max(1,Math.min(4,mapGestureStart.scale*Math.hypot(dx,dy)/mapGestureStart.distance));
-  if(mapScale===1){mapOffsetX=0;mapOffsetY=0;}
-  applyMapTransform();
+});
+mapViewport.addEventListener("pointermove",event=>{
+ if(!mapPointers.has(event.pointerId))return;
+ mapPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+ if(mapPointers.size===1&&mapPointerStart){
+  const dx=event.clientX-mapPointerStart.x,dy=event.clientY-mapPointerStart.y;
+  if(Math.hypot(dx,dy)>5){mapPointerStart.moved=true;suppressMapClick=true;}
+  if(mapPointerStart.moved){mapOffsetX=mapPointerStart.offsetX+dx;mapOffsetY=mapPointerStart.offsetY+dy;applyMapTransform();}
+ }else if(mapPointers.size===2&&mapPinchStart){
+  const pts=[...mapPointers.values()],dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
+  const midX=(pts[0].x+pts[1].x)/2,midY=(pts[0].y+pts[1].y)/2,rect=mapViewport.getBoundingClientRect();
+  const nextScale=Math.max(1,Math.min(5,mapPinchStart.scale*Math.hypot(dx,dy)/mapPinchStart.distance));
+  const ratio=nextScale/mapPinchStart.scale;
+  mapOffsetX=midX-rect.left-rect.width/2-(mapPinchStart.midX-rect.left-rect.width/2-mapPinchStart.offsetX)*ratio;
+  mapOffsetY=midY-rect.top-rect.height/2-(mapPinchStart.midY-rect.top-rect.height/2-mapPinchStart.offsetY)*ratio;
+  mapScale=nextScale;suppressMapClick=true;applyMapTransform();
  }
-},{passive:false});
-mapViewport.addEventListener("touchend",event=>{if(event.touches.length<2)mapGestureStart=null;},{passive:true});
+});
+function finishMapPointer(event){
+ mapPointers.delete(event.pointerId);
+ if(mapPointers.size===1){
+  const remaining=[...mapPointers.values()][0];
+  mapPointerStart={x:remaining.x,y:remaining.y,offsetX:mapOffsetX,offsetY:mapOffsetY,moved:true};
+  mapPinchStart=null;
+ }else if(mapPointers.size===0){mapPointerStart=null;mapPinchStart=null;setTimeout(()=>{suppressMapClick=false;},0);}
+}
+mapViewport.addEventListener("pointerup",finishMapPointer);
+mapViewport.addEventListener("pointercancel",finishMapPointer);
