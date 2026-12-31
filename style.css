@@ -151,3 +151,61 @@ body:has(#view-live.active) .vehicle-detail{max-height:calc(100% - 24px)}
  body:has(#view-live.active) .live-map-only .schematic{height:100%;aspect-ratio:auto}
  body:has(#view-live.active) .vehicle-detail{max-height:65%;bottom:max(8px,env(safe-area-inset-bottom))}
 }
+
+/* Full-screen live map with a persistent left navigation rail */
+body:has(#view-live.active){overflow:hidden}
+body:has(#view-live.active) .app-shell{display:block;width:100vw;height:100dvh;min-height:100dvh;overflow:hidden}
+body:has(#view-live.active) .sidebar{display:flex!important;position:fixed;z-index:40;left:0;top:0;bottom:0;width:166px;height:100dvh;padding:18px 10px;background:#191b20}
+body:has(#view-live.active) .sidebar .brand{padding:3px 6px 24px}
+body:has(#view-live.active) .sidebar .side-label,
+body:has(#view-live.active) .sidebar .side-bottom{display:none!important}
+body:has(#view-live.active) .sidebar .nav-item{width:100%;margin:5px 0;padding:13px 10px;white-space:normal}
+body:has(#view-live.active) .main{display:block;position:fixed;left:166px;top:0;width:calc(100vw - 166px);height:100dvh;min-height:100dvh;margin:0;padding:0;max-width:none;overflow:hidden}
+body:has(#view-live.active) .main>.topbar,
+body:has(#view-live.active) .main>footer{display:none!important}
+body:has(#view-live.active) #view-live{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;overflow:hidden}
+body:has(#view-live.active) .live-map-only{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#585858;display:flex;flex-direction:column;gap:0}
+body:has(#view-live.active) .live-map-only>.panel-heading,
+body:has(#view-live.active) .live-map-only>.map-footer{display:none!important}
+body:has(#view-live.active) .live-map-only .schematic{position:relative;flex:1;width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;overflow:hidden}
+body:has(#view-live.active) .map-stage{inset:0;width:100%;height:100%;overflow:visible;will-change:auto;backface-visibility:visible}
+body:has(#view-live.active) .map-stage .map-vector{width:100%;height:100%;shape-rendering:geometricPrecision}
+body:has(#view-live.active) .map-zoom-controls{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+body:has(#view-live.active) .map-note{display:none}
+body:has(#view-live.active) .vehicle-detail{z-index:15;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,calc(-100% - 18px));width:min(280px,calc(100% - 18px));max-height:min(65%,520px);overflow:auto;pointer-events:auto}
+body:has(#view-live.active) .vehicle-detail:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-7px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+body:has(#view-live.active) .map-stop-popup{z-index:14;min-width:130px;max-width:190px}
+body:has(#view-live.active) .map-stage{transform-origin:50% 50%}
+body:has(#view-live.active) .map-stage .map-vector{vector-effect:non-scaling-stroke}
+@media(max-width:700px){
+ body:has(#view-live.active) .sidebar{width:72px;padding:12px 5px}
+ body:has(#view-live.active) .sidebar .brand{justify-content:center;padding:0 0 18px}
+ body:has(#view-live.active) .sidebar .brand>span:last-child{display:none}
+ body:has(#view-live.active) .sidebar .brand-mark{width:38px;height:38px}
+ body:has(#view-live.active) .sidebar .nav-item{flex-direction:column;justify-content:center;gap:4px;padding:10px 2px;font-size:9px;text-align:center;line-height:1.15}
+ body:has(#view-live.active) .sidebar .nav-icon{font-size:17px;width:auto}
+ body:has(#view-live.active) .main{left:72px;width:calc(100vw - 72px)}
+ body:has(#view-live.active) .map-stop-icon{width:17px;height:17px;padding:1px;border-width:1px}
+ body:has(#view-live.active) .map-stop-icon svg{width:10px;height:10px}
+ body:has(#view-live.active) .map-vehicle{width:25px;height:21px;border-radius:6px;gap:0}
+ body:has(#view-live.active) .map-vehicle b{font-size:7px}
+ body:has(#view-live.active) .map-vehicle .vehicle-arrow{font-size:11px}
+ body:has(#view-live.active) .map-stop-popup{min-width:105px;max-width:145px;padding:7px 8px}
+ body:has(#view-live.active) .map-stop-popup>b{font-size:10px}
+ body:has(#view-live.active) .map-stop-popup>small{font-size:8px;margin:3px 0 5px}
+ body:has(#view-live.active) .popup-line{font-size:9px;padding:3px 6px}
+ body:has(#view-live.active) .vehicle-detail{width:min(205px,calc(100% - 12px));max-height:54%;padding:9px;border-radius:8px}
+ body:has(#view-live.active) .vehicle-detail h3{font-size:15px;margin:4px 0 1px}
+ body:has(#view-live.active) .vehicle-detail-course{font-size:10px;margin-bottom:4px}
+ body:has(#view-live.active) .vehicle-detail-type,body:has(#view-live.active) .vehicle-detail-route{font-size:8px}
+ body:has(#view-live.active) .vehicle-detail-heading{font-size:9px;margin:8px 0 4px;padding-top:6px}
+ body:has(#view-live.active) .vehicle-timetable-row{font-size:8px;padding:4px 1px}
+ body:has(#view-live.active) .vehicle-timetable-row b{font-size:9px}
+ body:has(#view-live.active) .vehicle-detail-status{margin-right:28px}
+ body:has(#view-live.active) .vehicle-delay-status{font-size:8px;padding:3px 5px}
+ body:has(#view-live.active) .vehicle-detail-close{width:22px;height:22px;font-size:16px}
+ body:has(#view-live.active) .map-zoom-controls button{width:28px;height:28px;font-size:17px}
+}
+/* Avoid GPU bitmap caching of the SVG during zoom; keep it vector-rendered. */
+.map-stage{will-change:auto;backface-visibility:visible}
+.map-stage .map-vector{shape-rendering:geometricPrecision}
