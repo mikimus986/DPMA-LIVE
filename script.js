@@ -46,6 +46,7 @@ function buildDepartures() {
  return result.sort((a,b)=>a.time-b.time);
 }
 let departures=[];
+let selectedVehicleId=null;
 function getTripPosition(trip, now) {
   const elapsed=now-trip.time;
   const stops=trip.dir.stops;
@@ -108,8 +109,19 @@ function renderMap(active) {
     {name:"Centrum",x:10,y:21,line:"22"},{name:"Hlavní nádraží",x:25,y:21,line:"22"},{name:"Nové dvory",x:40,y:21,line:"22"},{name:"Lesní",x:54,y:21,line:"22"},{name:"NC Ana",x:68,y:21,line:"22"},{name:"Česká",x:84,y:21,line:"22"},{name:"Nová Čtvrť",x:84,y:49,line:"22"},{name:"Strnadova",x:68,y:49,line:"22"},
     {name:"Lamovská",x:10,y:80,line:"63"},{name:"Nové Mlýny",x:25,y:80,line:"63"},{name:"Novoměstská",x:40,y:80,line:"63"},{name:"Kašparova",x:54,y:80,line:"63"},{name:"Laciná",x:68,y:80,line:"63"},{name:"Okružní",x:84,y:80,line:"63"},{name:"Centrum",x:84,y:60,line:"63"},{name:"OC Euronea",x:68,y:60,line:"63"}
   ];
-  const vehicleDots=active.map(v=>{const route=points.filter(p=>p.line===v.line);const a=route.find(p=>p.name===v.position.stop),b=route.find(p=>p.name===v.position.next)||a;if(!a)return "";const x=a.x+(b.x-a.x)*v.position.progress,y=a.y+(b.y-a.y)*v.position.progress,angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;return '<div class="map-stop vehicle" style="left:'+x+'%;top:'+y+'%"><span class="vehicle-arrow" style="transform:rotate('+angle+'deg)">➤</span></div>';}).join("");
+  const vehicleDots=active.map(v=>{const route=points.filter(p=>p.line===v.line);const a=route.find(p=>p.name===v.position.stop),b=route.find(p=>p.name===v.position.next)||a;if(!a)return "";const x=a.x+(b.x-a.x)*v.position.progress,y=a.y+(b.y-a.y)*v.position.progress,angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;return '<button type="button" class="map-stop vehicle" data-vehicle-id="'+v.vehicleId+'" aria-label="Podrobnosti vozidla linky '+v.line+', '+v.vehicle+'" style="left:'+x+'%;top:'+y+'%"><span class="vehicle-arrow" style="transform:rotate('+angle+'deg)">➤</span></button>';}).join("");
   host.innerHTML=points.map(p=>'<div class="map-stop '+(p.line==="63"?"gold":"")+'" style="left:'+p.x+'%;top:'+p.y+'%"><span class="dot"></span><span>'+p.name+'</span></div>').join("")+vehicleDots;
+}
+
+function renderVehicleDetail(active) {
+  const schematic=$("schematic");
+  let panel=$("vehicleDetail");
+  const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
+  if(!vehicle){if(panel)panel.remove();return;}
+  if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
+  const rows=vehicle.dir.stops.map(([name,offset])=>'<div class="vehicle-timetable-row"><span>'+name+'</span><b>'+clockText(vehicle.time+offset)+'</b></div>').join("");
+  panel.innerHTML='<button type="button" class="vehicle-detail-close" aria-label="Zavřít">×</button><div class="eyebrow">PODROBNOSTI VOZIDLA</div><h3>Linka '+vehicle.line+'</h3><div class="vehicle-detail-course">Kurz '+vehicle.vehicleId+'</div><div class="vehicle-detail-type">'+vehicle.vehicleType+' · '+vehicle.vehicle+'</div><div class="vehicle-detail-route">'+vehicle.dir.from+' → '+vehicle.dir.to+'</div><div class="vehicle-detail-heading">Jízdní řád vozidla</div><div class="vehicle-timetable">'+rows+'</div>';
+  panel.querySelector(".vehicle-detail-close").addEventListener("click",()=>{selectedVehicleId=null;panel.remove();});
 }
 function renderDeparturesTable(now) {
  const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"Centrum";
@@ -125,7 +137,7 @@ function populateStopFilter() {
 function render() {
   updateClock();
   const now=pragueMinutes(), active=activeTrips(now), next=getNext(now);
-  renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderDeparturesTable(now);
+  renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderVehicleDetail(active);renderDeparturesTable(now);
 }
 function showView(name) {
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
@@ -154,6 +166,7 @@ async function initialize() {
   render();
 }
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$("mapStops").addEventListener("click",event=>{const marker=event.target.closest("[data-vehicle-id]");if(!marker)return;selectedVehicleId=marker.dataset.vehicleId;renderVehicleDetail(activeTrips(pragueMinutes()));});
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.open)));
 $("departureFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
 $("stopFilter").addEventListener("change",()=>renderDeparturesTable(pragueMinutes()));
