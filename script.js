@@ -322,7 +322,7 @@ initialize().catch(error=>{
   $("serviceLabel").textContent="Chyba načtení jízdních řádů";
   $("compactDepartures").innerHTML='<div class="empty-state">Nepodařilo se načíst timetable.json.</div>';
 });
-setInterval(render,5000);
+setInterval(render,7000);
 
 let mapScale=1,mapOffsetX=0,mapOffsetY=0;
 const mapViewport=$("schematic"),mapPointers=new Map();
@@ -337,6 +337,7 @@ function applyMapTransform(){
  const stage=$("mapStage");if(!stage)return;
  clampMapOffset();
  stage.style.transform="translate("+mapOffsetX+"px,"+mapOffsetY+"px) scale("+mapScale+")";
+ stage.style.setProperty("--marker-scale",String(1/Math.pow(mapScale,1.35)));
 }
 function zoomMapAt(factor,x,y){
  const rect=mapViewport.getBoundingClientRect(),cx=x-rect.left,cy=y-rect.top,old=mapScale;
