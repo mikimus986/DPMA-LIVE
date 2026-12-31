@@ -43,10 +43,10 @@ function buildDepartures() {
     fleet.push(v);
    }
    trip.vehicleId=v.id;
-   const lastIndex=trip.dir.stops.length-1;
-   const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
    v.terminal=trip.dir.to;
-   v.availableAt=trip.arrival+finalDelay+5;
+   // Vehicle allocation follows the scheduled running time and terminal break.
+   // Simulated delays must not create additional phantom courses.
+   v.availableAt=trip.arrival+5;
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=(cfg.fleetNumbers||[]).slice();
