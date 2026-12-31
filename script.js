@@ -203,7 +203,7 @@ function renderCompact(next,now) {
  const host=$("compactDepartures");
  if(!host)return;
  if(!next.length){host.innerHTML='<div class="empty-state">Dnes už nejsou naplánované žádné odjezdy.</div>';return;}
- host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
+ host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":d.line==="74"?"brown":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
 }
 function renderVehicles(active) {
   const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
@@ -247,7 +247,7 @@ function renderMap(active) {
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
     const active=p.lines.includes(selectedLine);
-    return '<button type="button" class="map-stop-icon '+(active?'on-selected-route':'')+(selectedStop===p.name?' selected':'')+'" data-stop="'+p.name+'" style="left:'+(p.x/2048*100)+'%;top:'+(p.y/1245*100)+'%" aria-label="Zastávka '+p.name+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14H5zM8 17v4m8-4v4M8 7h8m-8 4h8" /></svg></button>';
+    return '<button type="button" class="map-stop-icon '+(active?'on-selected-route':'')+(p.lines.includes("74")?' stop-line-74':'')+(selectedStop===p.name?' selected':'')+'" data-stop="'+p.name+'" style="left:'+(p.x/2048*100)+'%;top:'+(p.y/1245*100)+'%" aria-label="Zastávka '+p.name+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14H5zM8 17v4m8-4v4M8 7h8m-8 4h8" /></svg></button>';
   }).join("");
   const vehicleDots=active.map(v=>{
     const a=byName.get(v.position.stop),b=byName.get(v.position.next)||a;
