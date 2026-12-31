@@ -85,3 +85,7 @@
 .vehicle-detail{z-index:10}
 @media(max-width:1050px){.schematic{height:auto}}
 @media(max-width:700px){.schematic{height:auto;aspect-ratio:2048/1245}.map-stop-icon{width:21px;height:21px;padding:2px}.map-stop-icon svg{width:13px;height:13px}.map-vehicle{width:32px;height:26px}.map-stop-popup{min-width:125px}}
+
+.map-footer .legend-dot.red{background:#00c853}
+.map-footer .legend-dot.gold{background:#ff7a1a}
+.map-note{pointer-events:none}
