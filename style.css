@@ -89,3 +89,11 @@
 .map-footer .legend-dot.red{background:#00c853}
 .map-footer .legend-dot.gold{background:#ff7a1a}
 .map-note{pointer-events:none}
+
+/* Live view contains only the map; departures have their own view. */
+.live-map-only{width:100%;margin-top:24px;padding:22px}
+.live-map-only .schematic{width:100%;height:auto;aspect-ratio:2048/1245}
+.status-tag.on-time{color:#238252;background:#e8f5ee;padding:5px 8px;border-radius:5px}
+.status-tag.minor{color:#a86a13;background:#fff1dc;padding:5px 8px;border-radius:5px}
+.status-tag.major{color:#b32635;background:#fbe8e9;padding:5px 8px;border-radius:5px}
+@media(max-width:700px){.live-map-only{margin-top:16px;padding:12px}.live-map-only .schematic{height:auto;aspect-ratio:2048/1245}}
