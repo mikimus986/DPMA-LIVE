@@ -274,3 +274,16 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
   width:min(220px,calc(100% - 58px))!important;max-height:52%!important;
  }
 }
+
+/* Slightly larger map markers at the default zoom; markers shrink as the map is zoomed in. */
+.map-stop-icon{width:28px;height:28px}
+.map-stop-icon svg{width:17px;height:17px}
+.map-vehicle{width:42px;height:34px}
+.map-stop-icon,.map-vehicle{transform:translate(-50%,-50%) scale(var(--marker-scale,1))}
+@media(max-width:700px){
+ body:has(#view-live.active) .map-stop-icon{width:21px;height:21px;padding:2px}
+ body:has(#view-live.active) .map-stop-icon svg{width:13px;height:13px}
+ body:has(#view-live.active) .map-vehicle{width:32px;height:26px;border-radius:7px}
+ body:has(#view-live.active) .map-vehicle b{font-size:8px}
+ body:has(#view-live.active) .map-vehicle .vehicle-arrow{font-size:13px}
+}
