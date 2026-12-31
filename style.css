@@ -227,3 +227,50 @@ body:has(#view-live.active) #vehicleDetail.vehicle-detail{
   max-height:54%;
  }
 }
+
+/* Mobile live map: preserve the original 2048 × 1245 map canvas. */
+body:has(#view-live.active) .map-stage{
+ width:2048px!important;height:1245px!important;
+ inset:0 auto auto 0!important;transform-origin:0 0!important;will-change:auto!important;
+}
+body:has(#view-live.active) .map-stage .map-vector{
+ width:2048px!important;height:1245px!important;max-width:none!important;
+}
+body:has(#view-live.active) .map-stage .map-stops{width:2048px!important;height:1245px!important}
+body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-behavior:contain}
+@media(max-width:700px){
+ body:has(#view-live.active) .sidebar{
+  position:fixed!important;z-index:40;left:0;right:0;top:0;bottom:auto;
+  width:100%!important;height:66px!important;min-height:66px;padding:7px 9px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  gap:8px;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid #393b40;
+ }
+ body:has(#view-live.active) .sidebar .brand{
+  flex:0 0 auto;min-width:0!important;padding:0 5px 0 0!important;margin:0;justify-content:center;
+ }
+ body:has(#view-live.active) .sidebar .brand>span:last-child{display:none!important}
+ body:has(#view-live.active) .sidebar .brand-mark{width:39px;height:39px}
+ body:has(#view-live.active) .sidebar .nav-item{
+  flex:1 0 auto;width:auto!important;min-width:68px;max-width:112px;height:46px;
+  margin:0!important;padding:5px 8px!important;flex-direction:column;
+  justify-content:center;align-items:center;gap:2px;font-size:10px;line-height:1.1;
+  white-space:nowrap;text-align:center;
+ }
+ body:has(#view-live.active) .sidebar .nav-icon{font-size:16px;width:auto}
+ body:has(#view-live.active) .main{
+  position:fixed!important;left:0!important;top:66px!important;
+  width:100vw!important;height:calc(100dvh - 66px)!important;
+  min-height:0!important;margin:0!important;padding:0!important;
+ }
+ body:has(#view-live.active) #view-live{position:absolute;inset:0;width:100%;height:100%}
+ body:has(#view-live.active) .live-map-only,
+ body:has(#view-live.active) .live-map-only .schematic{width:100%;height:100%;min-height:0;max-height:none}
+ body:has(#view-live.active) .map-zoom-controls{
+  top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+ }
+ body:has(#view-live.active) .vehicle-detail{
+  right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+  left:auto!important;top:auto!important;transform:none!important;
+  width:min(220px,calc(100% - 58px))!important;max-height:52%!important;
+ }
+}
