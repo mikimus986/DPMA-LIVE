@@ -121,3 +121,10 @@
 .map-background{image-rendering:auto}
 .map-route-overlay{shape-rendering:geometricPrecision}
 .map-stop-icon,.map-vehicle,.map-stop-popup{user-select:none;-webkit-user-select:none}
+
+/* Native inline SVG keeps the street map crisp at every zoom level. */
+.map-stage{overflow:visible;transform-origin:50% 50%;will-change:transform}
+.map-stage .map-vector{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.map-stage .map-stops{position:absolute;inset:0;z-index:2}
+.schematic{touch-action:none;overscroll-behavior:contain}
+.map-stop-icon,.map-vehicle,.map-stop-popup,.map-zoom-controls{touch-action:manipulation}
