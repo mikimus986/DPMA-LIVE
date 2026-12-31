@@ -53,7 +53,9 @@ function buildDepartures() {
     const lastIndex=trip.dir.stops.length-1;
     const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
     v.terminal=trip.dir.to;
-    v.availableAt=trip.arrival+finalDelay+5;
+    // Keep only the break time that fits before the next scheduled departure.
+    // If arrival is already late, dispatch immediately on arrival (zero break).
+    v.availableAt=trip.arrival+finalDelay;
    }else{
     // Safety fallback for an inconsistent timetable; do not create course 03+.
     trip.vehicleId=line+"-01";
