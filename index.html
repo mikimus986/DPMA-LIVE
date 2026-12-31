@@ -35,38 +35,14 @@
       </header>
 
       <section class="view active" id="view-live">
-        <div class="welcome-row">
-          <div><h2>Provoz v Aně <span class="gold-dot">●</span></h2><p>Aktuální přehled vozidel podle platných jízdních řádů.</p></div>
-          <div class="service-chip"><span class="service-icon">◷</span><span><b id="serviceLabel">Zjišťuji provoz…</b><small id="serviceSub">Linky 22 a 63</small></span></div>
-        </div>
-
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>VOZIDLA V PROVOZU</span><span class="stat-icon">▣</span></div><strong id="activeCount">0</strong><small>Právě jedoucí spoje</small></article>
-          <article class="stat-card"><div class="stat-top"><span>AKTIVNÍ LINKY</span><span class="stat-icon">↗</span></div><strong id="lineCount">0</strong><small>Ze 2 sledovaných linek</small></article>
-          <article class="stat-card"><div class="stat-top"><span>DALŠÍ ODJEZD</span><span class="stat-icon">◷</span></div><strong class="stat-time" id="nextDeparture">--:--</strong><small id="nextDepartureInfo">Načítání spojů</small></article>
-          <article class="stat-card"><div class="stat-top"><span>STAV SYSTÉMU</span><span class="stat-icon">✓</span></div><strong class="system-ok">ONLINE</strong><small>Čas synchronizován se zařízením</small></article>
-        </div>
-
-        <div class="content-grid">
-          <section class="panel map-panel">
-            <div class="panel-heading"><div><span class="eyebrow">SCHEMATICKÉ ZOBRAZENÍ</span><h3>Linkové vedení</h3></div><div class="map-legend"><button type="button" class="map-line-toggle line-22" data-line-toggle="22" aria-pressed="false"><i class="legend-line"></i>22</button><button type="button" class="map-line-toggle line-63" data-line-toggle="63" aria-pressed="false"><i class="legend-line"></i>63</button></div></div>
-            <div class="schematic" id="schematic" aria-label="Schematická mapa města Ana">
-              <img class="map-background" src="map.svg" alt="Základní mapa ulic města Ana">
-              <div id="mapStops" class="map-stops"></div>
-              <div class="map-note">Vyber linku pro zobrazení její trasy</div>
-            </div>
-            <div class="map-footer"><span><i class="legend-dot red"></i> Centrum – Strnadova</span><span><i class="legend-dot gold"></i> Lamovská – OC Euronea</span></div>
-          </section>
-
-          <section class="panel departures-panel">
-            <div class="panel-heading"><div><span class="eyebrow">NEJBLIŽŠÍ SPOJE</span><h3>Odjezdy</h3></div></div>
-            <div id="compactDepartures" class="compact-list"><div class="empty-state">Načítám jízdní řády…</div></div>
-          </section>
-        </div>
-
-        <section class="panel vehicles-panel">
-          <div class="panel-heading"><div><span class="eyebrow">AUTOMATICKÉ SLEDOVÁNÍ</span><h3>Vozidla právě v provozu</h3></div><span class="subtle" id="vehicleUpdated">Aktualizace každou sekundu</span></div>
-          <div id="vehicleGrid" class="vehicle-grid"><div class="empty-state">Načítám provoz…</div></div>
+        <section class="panel map-panel live-map-only">
+          <div class="panel-heading"><div><span class="eyebrow">ŽIVÁ MAPA</span><h3>Aktuální poloha vozidel</h3></div><div class="map-legend"><button type="button" class="map-line-toggle line-22" data-line-toggle="22" aria-pressed="false"><i class="legend-line"></i>22</button><button type="button" class="map-line-toggle line-63" data-line-toggle="63" aria-pressed="false"><i class="legend-line"></i>63</button></div></div>
+          <div class="schematic" id="schematic" aria-label="Schematická mapa města Ana">
+            <img class="map-background" src="map.svg" alt="Základní mapa ulic města Ana">
+            <div id="mapStops" class="map-stops"></div>
+            <div class="map-note">Vyber linku pro zobrazení její trasy</div>
+          </div>
+          <div class="map-footer"><span><i class="legend-dot red"></i> Linka 22</span><span><i class="legend-dot gold"></i> Linka 63</span></div>
         </section>
       </section>
 
