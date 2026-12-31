@@ -38,9 +38,16 @@
         <section class="panel map-panel live-map-only">
           <div class="panel-heading"><div><span class="eyebrow">ŽIVÁ MAPA</span><h3>Aktuální poloha vozidel</h3></div><div class="map-legend"><button type="button" class="map-line-toggle line-22" data-line-toggle="22" aria-pressed="false"><i class="legend-line"></i>22</button><button type="button" class="map-line-toggle line-63" data-line-toggle="63" aria-pressed="false"><i class="legend-line"></i>63</button></div></div>
           <div class="schematic" id="schematic" aria-label="Schematická mapa města Ana">
-            <img class="map-background" src="map.svg" alt="Základní mapa ulic města Ana">
-            <div id="mapStops" class="map-stops"></div>
-            <div class="map-note">Vyber linku pro zobrazení její trasy</div>
+            <div class="map-stage" id="mapStage">
+              <img class="map-background" src="map.svg" alt="Základní mapa ulic města Ana">
+              <div id="mapStops" class="map-stops"></div>
+            </div>
+            <div class="map-zoom-controls" aria-label="Ovládání přiblížení mapy">
+              <button type="button" id="mapZoomIn" aria-label="Přiblížit mapu">+</button>
+              <button type="button" id="mapZoomOut" aria-label="Oddálit mapu">−</button>
+              <button type="button" id="mapZoomReset" aria-label="Obnovit zobrazení mapy">↺</button>
+            </div>
+            <div class="map-note">Zastávky jsou zobrazené trvale · kolečkem nebo gestem přibliž mapu</div>
           </div>
           <div class="map-footer"><span><i class="legend-dot red"></i> Linka 22</span><span><i class="legend-dot gold"></i> Linka 63</span></div>
         </section>
