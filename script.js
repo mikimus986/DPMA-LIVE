@@ -322,7 +322,7 @@ initialize().catch(error=>{
   $("serviceLabel").textContent="Chyba načtení jízdních řádů";
   $("compactDepartures").innerHTML='<div class="empty-state">Nepodařilo se načíst timetable.json.</div>';
 });
-setInterval(render,2000);
+setInterval(render,5000);
 
 let mapScale=1,mapOffsetX=0,mapOffsetY=0;
 const mapViewport=$("schematic"),mapPointers=new Map();
