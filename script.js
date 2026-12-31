@@ -41,21 +41,39 @@ function buildDepartures() {
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=seededShuffle(cfg.fleetNumbers||[],dateSeed()+Number(line));
   fleet.forEach((v,i)=>{v.fleetNumber=numbers[i%numbers.length]||"—";v.type=cfg.type;});
-  trips.forEach(trip=>{const v=fleet.find(x=>x.id===trip.vehicleId);trip.fleetNumber=v.fleetNumber;trip.vehicleType=v.type;});
+  trips.forEach(trip=>{const v=fleet.find(x=>x.id===trip.vehicleId);trip.fleetNumber=v.fleetNumber;trip.vehicleType=v.type;trip.delayMinutes=delayForTrip(trip);});
  });
  return result.sort((a,b)=>a.time-b.time);
 }
 let departures=[];
 let selectedVehicleId=null;
+function stableHash(value) {
+  let hash=2166136261;
+  for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  return hash>>>0;
+}
+function delayForTrip(trip) {
+  const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time);
+  const bucket=seed%100, value=(seed>>>7)%1000;
+  if(bucket<50)return 0;
+  if(bucket<70)return 1+(value%3);
+  if(bucket<85)return 4+(value%4);
+  if(bucket<95)return 8+(value%3);
+  return 11+(value%10);
+}
 function getTripPosition(trip, now) {
-  const elapsed=now-trip.time;
-  const stops=trip.dir.stops;
-  if(elapsed<0||elapsed>stops[stops.length-1][1]) return null;
+  const elapsed=now-trip.time, stops=trip.dir.stops, delay=trip.delayMinutes||0;
+  const secondOffset=stops[1]?.[1]||0;
+  if(elapsed<0||elapsed>stops[stops.length-1][1]+delay)return null;
+  if(delay>0&&elapsed>=secondOffset&&elapsed<secondOffset+delay){
+    return {stop:stops[1][0],next:stops[2]?.[0]||stops[1][0],progress:0,atStop:true,elapsed,index:1};
+  }
+  const effectiveElapsed=elapsed>=secondOffset?elapsed-delay:elapsed;
   let index=0;
-  while(index<stops.length-1 && elapsed>=stops[index+1][1]) index++;
-  const current=stops[index], next=stops[Math.min(index+1,stops.length-1)];
-  const fraction=next[1]===current[1]?0:(elapsed-current[1])/(next[1]-current[1]);
-  return {stop:current[0],next:next[0],progress:fraction,atStop:fraction===0,elapsed};
+  while(index<stops.length-1&&effectiveElapsed>=stops[index+1][1])index++;
+  const current=stops[index],next=stops[Math.min(index+1,stops.length-1)];
+  const fraction=next[1]===current[1]?0:(effectiveElapsed-current[1])/(next[1]-current[1]);
+  return {stop:current[0],next:next[0],progress:fraction,atStop:fraction===0,elapsed,index};
 }
 function activeTrips(now) {
   return departures.map(trip=>({...trip,position:getTripPosition(trip,now),vehicle:trip.fleetNumber,vehicleType:trip.vehicleType})).filter(t=>t.position);
@@ -119,8 +137,14 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const rows=vehicle.dir.stops.map(([name,offset])=>'<div class="vehicle-timetable-row"><span>'+name+'</span><b>'+clockText(vehicle.time+offset)+'</b></div>').join("");
-  panel.innerHTML='<button type="button" class="vehicle-detail-close" aria-label="Zavřít">×</button><div class="eyebrow">PODROBNOSTI VOZIDLA</div><h3>Linka '+vehicle.line+'</h3><div class="vehicle-detail-course">Kurz '+vehicle.vehicleId+'</div><div class="vehicle-detail-type">'+vehicle.vehicleType+' · '+vehicle.vehicle+'</div><div class="vehicle-detail-route">'+vehicle.dir.from+' → '+vehicle.dir.to+'</div><div class="vehicle-detail-heading">Jízdní řád vozidla</div><div class="vehicle-timetable">'+rows+'</div>';
+  const delay=vehicle.delayMinutes||0, currentIndex=vehicle.position.index;
+  const rows=vehicle.dir.stops.map(([name,offset],index)=>{
+    const passed=index<currentIndex, shownTime=vehicle.time+offset+(index>=1?delay:0);
+    const delayLabel=(!passed&&delay>0&&index>=1)?' (+'+delay+')':'';
+    return '<div class="vehicle-timetable-row '+(passed?'passed':'')+'"><span>'+name+'</span><b>'+clockText(shownTime)+delayLabel+'</b></div>';
+  }).join("");
+  const status=delay===0?'<span class="vehicle-delay-status on-time">Včas</span>': '<span class="vehicle-delay-status '+(delay<=10?'minor':'major')+'">+'+delay+' min</span>';
+  panel.innerHTML='<button type="button" class="vehicle-detail-close" aria-label="Zavřít">×</button><div class="vehicle-detail-status">'+status+'</div><div class="eyebrow">PODROBNOSTI VOZIDLA</div><h3>Linka '+vehicle.line+'</h3><div class="vehicle-detail-course">Kurz '+vehicle.vehicleId+'</div><div class="vehicle-detail-type">'+vehicle.vehicleType+' · '+vehicle.vehicle+'</div><div class="vehicle-detail-route">'+vehicle.dir.from+' → '+vehicle.dir.to+'</div><div class="vehicle-detail-heading">Jízdní řád vozidla</div><div class="vehicle-timetable">'+rows+'</div>';
   panel.querySelector(".vehicle-detail-close").addEventListener("click",()=>{selectedVehicleId=null;panel.remove();});
 }
 function renderDeparturesTable(now) {
