@@ -192,7 +192,8 @@ function populateStopFilter() {
  select.innerHTML=stops.map(s=>'<option value="'+s+'">'+s+'</option>').join("");
  select.value=stops.includes(current)?current:(stops.includes("Centrum")?"Centrum":stops[0]||"");
 }
-function updateMapLineButtons(){document.querySelectorAll("[data-line-toggle]").forEach(b=>{const on=b.dataset.lineToggle===selectedLine;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});}\nfunction render() {
+function updateMapLineButtons(){document.querySelectorAll("[data-line-toggle]").forEach(b=>{const on=b.dataset.lineToggle===selectedLine;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});}
+function render() {
   updateClock();
   const now=pragueMinutes(), active=activeTrips(now), next=getNext(now);
   renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderVehicleDetail(active);updateMapLineButtons();renderDeparturesTable(now);
