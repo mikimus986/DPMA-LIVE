@@ -48,3 +48,40 @@
 
 .stop-delay{display:inline-block;margin-right:5px;font:800 10px Manrope;color:#a86a13}
 .vehicle-timetable-row.passed .stop-delay{display:none}
+
+
+/* Mapa DPMA LIVE podle dodaného mapového podkladu */
+.map-legend{gap:7px}
+.map-line-toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid #e6e6e8;background:#fff;border-radius:7px;padding:7px 10px;color:#686b73;font:800 10px "DM Sans";cursor:pointer;transition:.15s}
+.map-line-toggle .legend-line{width:18px;height:4px;border-radius:5px;background:#aeb0b5;margin:0}
+.map-line-toggle.line-22 .legend-line{background:#00c853}
+.map-line-toggle.line-63 .legend-line{background:#ff7a1a}
+.map-line-toggle.line-22.active{background:#e8f8ee;border-color:#00c853;color:#008c3b}
+.map-line-toggle.line-63.active{background:#fff1e6;border-color:#ff7a1a;color:#c45a0a}
+.schematic{height:auto;aspect-ratio:2048/1245;margin-top:12px;background:#585858;border:0;border-radius:9px;overflow:hidden}
+.map-background{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
+.map-stops{position:absolute;inset:0;z-index:2}
+.map-route-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}
+.map-route-path{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.map-route-path.route-22{stroke:#00c853}
+.map-route-path.route-63{stroke:#ff7a1a}
+.map-stop-icon{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#c92535;color:#fff;display:grid;place-items:center;padding:3px;cursor:pointer;box-shadow:0 1px 5px #0007;z-index:3}
+.map-stop-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.map-stop-icon.on-selected-route{outline:2px solid #fff;outline-offset:2px}
+.map-stop-icon.selected{background:#fff;color:#a51e2d;outline:3px solid #f4c65e;outline-offset:2px;z-index:6}
+.map-vehicle{position:absolute;transform:translate(-50%,-50%);z-index:5;width:37px;height:30px;border:2px solid #fff;border-radius:9px;background:#00a947;color:#fff;display:flex;align-items:center;justify-content:center;gap:0;padding:1px;box-shadow:0 2px 8px #0008;cursor:pointer}
+.map-vehicle.line-63{background:#ed7014}
+.map-vehicle .vehicle-arrow{font-size:16px;line-height:1;text-shadow:0 1px 2px #0005}
+.map-vehicle b{font:800 9px Manrope;line-height:1}
+.map-stop-popup{position:absolute;z-index:9;transform:translate(-50%,calc(-100% - 17px));min-width:145px;padding:11px 12px;background:#fff;border-radius:9px;box-shadow:0 5px 20px #0006;color:#24262b;text-align:left}
+.map-stop-popup:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-7px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+.map-stop-popup>b,.map-stop-popup>small{display:block}
+.map-stop-popup>b{font:800 12px Manrope;padding-right:17px}
+.map-stop-popup>small{font-size:9px;color:#8b8e97;margin:5px 0 7px}
+.stop-popup-close{position:absolute;right:5px;top:4px;border:0;background:#f0f0f2;border-radius:50%;width:21px;height:21px;font-size:16px;line-height:1;cursor:pointer}
+.popup-line{border:0;border-radius:5px;color:#fff;font:800 10px Manrope;padding:5px 9px;margin-right:5px;cursor:pointer}
+.popup-line.line-22{background:#00a947}.popup-line.line-63{background:#ed7014}
+.map-note{z-index:8;bottom:8px;left:8px;color:#eee;background:#333b;padding:5px 8px}
+.vehicle-detail{z-index:10}
+@media(max-width:1050px){.schematic{height:auto}}
+@media(max-width:700px){.schematic{height:auto;aspect-ratio:2048/1245}.map-stop-icon{width:21px;height:21px;padding:2px}.map-stop-icon svg{width:13px;height:13px}.map-vehicle{width:32px;height:26px}.map-stop-popup{min-width:125px}}
