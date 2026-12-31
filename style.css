@@ -45,3 +45,6 @@
 .vehicle-delay-status.major{background:#fbe8e9;color:#b32635}
 .vehicle-timetable-row.passed{opacity:.42;color:#8c8f96}
 .vehicle-timetable-row.passed b{color:#9699a1}
+
+.stop-delay{display:inline-block;margin-right:5px;font:800 10px Manrope;color:#a86a13}
+.vehicle-timetable-row.passed .stop-delay{display:none}
