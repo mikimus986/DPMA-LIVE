@@ -230,6 +230,74 @@
           2618
         ]
       }
+    },
+    "74": {
+      "intervals": {
+        "peak": 15,
+        "offPeak": 20,
+        "weekend": 30
+      },
+      "directions": [
+        {
+          "from": "Kolombus",
+          "to": "Lamovská",
+          "firstDeparture": "08:00",
+          "stops": [
+            [
+              "Kolombus",
+              0
+            ],
+            [
+              "Centrum",
+              1
+            ],
+            [
+              "Okružní",
+              2
+            ],
+            [
+              "ZŠ Ana",
+              4
+            ],
+            [
+              "Černínská",
+              5
+            ],
+            [
+              "Bazén",
+              6
+            ],
+            [
+              "Sídliště Lamovská",
+              7
+            ],
+            [
+              "Školní",
+              8
+            ],
+            [
+              "VŠ umění",
+              9
+            ],
+            [
+              "Mlýnská",
+              10
+            ],
+            [
+              "Lamovské náměstí",
+              11
+            ],
+            [
+              "K náměstí",
+              12
+            ],
+            [
+              "Lamovská",
+              13
+            ]
+          ]
+        }
+      ]
     }
   }
 }
