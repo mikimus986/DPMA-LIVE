@@ -244,7 +244,7 @@ function renderMap(active) {
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
     "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607"
   };
-  const route=selectedLine?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
+  const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
     const active=p.lines.includes(selectedLine);
     return '<button type="button" class="map-stop-icon '+(active?'on-selected-route':'')+(selectedStop===p.name?' selected':'')+'" data-stop="'+p.name+'" style="left:'+(p.x/2048*100)+'%;top:'+(p.y/1245*100)+'%" aria-label="Zastávka '+p.name+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v14H5zM8 17v4m8-4v4M8 7h8m-8 4h8" /></svg></button>';
