@@ -232,7 +232,7 @@ async function initialize() {
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 $("mapStops").addEventListener("click",event=>{
   const vehicle=event.target.closest("[data-vehicle-id]");
-  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedStop=null;renderVehicleDetail(activeTrips(pragueMinutes()));return;}
+  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-63")?"63":"22";selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
   const stop=event.target.closest("[data-stop]");
   if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
   if(event.target.closest(".map-stop-popup"))return;
