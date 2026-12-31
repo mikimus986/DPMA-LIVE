@@ -140,8 +140,8 @@ function renderVehicleDetail(active) {
   const delay=vehicle.delayMinutes||0, currentIndex=vehicle.position.index;
   const rows=vehicle.dir.stops.map(([name,offset],index)=>{
     const passed=index<currentIndex, shownTime=vehicle.time+offset+(index>=1?delay:0);
-    const delayLabel=(!passed&&delay>0&&index>=1)?' (+'+delay+')':'';
-    return '<div class="vehicle-timetable-row '+(passed?'passed':'')+'"><span>'+name+'</span><b>'+clockText(shownTime)+delayLabel+'</b></div>';
+    const delayLabel=(!passed&&delay>0&&index>=1)?'<span class="stop-delay">+'+delay+'</span> ': '';
+    return '<div class="vehicle-timetable-row '+(passed?'passed':'')+'"><span>'+name+'</span><b>'+delayLabel+clockText(shownTime)+'</b></div>';
   }).join("");
   const status=delay===0?'<span class="vehicle-delay-status on-time">Včas</span>': '<span class="vehicle-delay-status '+(delay<=10?'minor':'major')+'">+'+delay+' min</span>';
   panel.innerHTML='<button type="button" class="vehicle-detail-close" aria-label="Zavřít">×</button><div class="vehicle-detail-status">'+status+'</div><div class="eyebrow">PODROBNOSTI VOZIDLA</div><h3>Linka '+vehicle.line+'</h3><div class="vehicle-detail-course">Kurz '+vehicle.vehicleId+'</div><div class="vehicle-detail-type">'+vehicle.vehicleType+' · '+vehicle.vehicle+'</div><div class="vehicle-detail-route">'+vehicle.dir.from+' → '+vehicle.dir.to+'</div><div class="vehicle-detail-heading">Jízdní řád vozidla</div><div class="vehicle-timetable">'+rows+'</div>';
