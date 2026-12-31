@@ -309,16 +309,16 @@ initialize().catch(error=>{
   $("serviceLabel").textContent="Chyba načtení jízdních řádů";
   $("compactDepartures").innerHTML='<div class="empty-state">Nepodařilo se načíst timetable.json.</div>';
 });
-setInterval(render,1000);
+setInterval(render,2000);
 
 let mapScale=1,mapOffsetX=0,mapOffsetY=0;
 const mapViewport=$("schematic"),mapPointers=new Map();
 let mapPointerStart=null,mapPinchStart=null,suppressMapClick=false;
 function clampMapOffset(){
- const rect=mapViewport.getBoundingClientRect(),maxX=rect.width*(mapScale-1)/2,maxY=rect.height*(mapScale-1)/2;
- mapOffsetX=Math.max(-maxX,Math.min(maxX,mapOffsetX));
- mapOffsetY=Math.max(-maxY,Math.min(maxY,mapOffsetY));
- if(mapScale===1){mapOffsetX=0;mapOffsetY=0;}
+ const rect=mapViewport.getBoundingClientRect();
+ const minX=Math.min(0,rect.width-2048*mapScale),minY=Math.min(0,rect.height-1245*mapScale);
+ mapOffsetX=Math.max(minX,Math.min(0,mapOffsetX));
+ mapOffsetY=Math.max(minY,Math.min(0,mapOffsetY));
 }
 function applyMapTransform(){
  const stage=$("mapStage");if(!stage)return;
@@ -326,8 +326,8 @@ function applyMapTransform(){
  stage.style.transform="translate("+mapOffsetX+"px,"+mapOffsetY+"px) scale("+mapScale+")";
 }
 function zoomMapAt(factor,x,y){
- const rect=mapViewport.getBoundingClientRect(),cx=x-rect.left-rect.width/2,cy=y-rect.top-rect.height/2,old=mapScale;
- mapScale=Math.max(1,Math.min(5,mapScale*factor));
+ const rect=mapViewport.getBoundingClientRect(),cx=x-rect.left,cy=y-rect.top,old=mapScale;
+ mapScale=Math.max(.5,Math.min(4,mapScale*factor));
  const ratio=mapScale/old;
  mapOffsetX=cx-(cx-mapOffsetX)*ratio;mapOffsetY=cy-(cy-mapOffsetY)*ratio;
  applyMapTransform();
@@ -362,10 +362,10 @@ mapViewport.addEventListener("pointermove",event=>{
  }else if(mapPointers.size===2&&mapPinchStart){
   const pts=[...mapPointers.values()],dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;
   const midX=(pts[0].x+pts[1].x)/2,midY=(pts[0].y+pts[1].y)/2,rect=mapViewport.getBoundingClientRect();
-  const nextScale=Math.max(1,Math.min(5,mapPinchStart.scale*Math.hypot(dx,dy)/mapPinchStart.distance));
+  const nextScale=Math.max(.5,Math.min(4,mapPinchStart.scale*Math.hypot(dx,dy)/mapPinchStart.distance));
   const ratio=nextScale/mapPinchStart.scale;
-  mapOffsetX=midX-rect.left-rect.width/2-(mapPinchStart.midX-rect.left-rect.width/2-mapPinchStart.offsetX)*ratio;
-  mapOffsetY=midY-rect.top-rect.height/2-(mapPinchStart.midY-rect.top-rect.height/2-mapPinchStart.offsetY)*ratio;
+  mapOffsetX=midX-rect.left-(mapPinchStart.midX-rect.left-mapPinchStart.offsetX)*ratio;
+  mapOffsetY=midY-rect.top-(mapPinchStart.midY-rect.top-mapPinchStart.offsetY)*ratio;
   mapScale=nextScale;suppressMapClick=true;applyMapTransform();
  }
 });
