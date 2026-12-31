@@ -102,3 +102,14 @@
 .vehicle-stats-grid .stat-card{min-width:0}
 .vehicle-stats-grid .stat-card small{display:block;line-height:1.4}
 @media(max-width:700px){.vehicle-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Map zoom stage */
+.schematic{touch-action:pan-y pinch-zoom}
+.map-stage{position:absolute;inset:0;transform-origin:center center;will-change:transform}
+.map-stage .map-background{position:absolute;inset:0}
+.map-stage .map-stops{position:absolute;inset:0}
+.map-zoom-controls{position:absolute;right:10px;top:10px;z-index:20;display:flex;flex-direction:column;gap:5px}
+.map-zoom-controls button{width:34px;height:34px;border:1px solid #ffffff80;border-radius:7px;background:#fff;color:#34363b;box-shadow:0 2px 8px #0004;font:700 21px Manrope;cursor:pointer}
+.map-zoom-controls button:last-child{font-size:18px}
+.map-stop-icon{opacity:1;visibility:visible}
