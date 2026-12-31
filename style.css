@@ -97,3 +97,8 @@
 .status-tag.minor{color:#a86a13;background:#fff1dc;padding:5px 8px;border-radius:5px}
 .status-tag.major{color:#b32635;background:#fbe8e9;padding:5px 8px;border-radius:5px}
 @media(max-width:700px){.live-map-only{margin-top:16px;padding:12px}.live-map-only .schematic{height:auto;aspect-ratio:2048/1245}}
+
+.vehicle-stats-grid{margin:0 0 16px}
+.vehicle-stats-grid .stat-card{min-width:0}
+.vehicle-stats-grid .stat-card small{display:block;line-height:1.4}
+@media(max-width:700px){.vehicle-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
