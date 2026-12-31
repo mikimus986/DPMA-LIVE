@@ -116,13 +116,15 @@ function renderStats(now,active,next) {
 }
 function renderCompact(next,now) {
  const host=$("compactDepartures");
+ if(!host)return;
  if(!next.length){host.innerHTML='<div class="empty-state">Dnes už nejsou naplánované žádné odjezdy.</div>';return;}
  host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="63"?"gold":"")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
 }
 function renderVehicles(active) {
   const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="63"?"gold":"")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
-  $("vehicleGrid").innerHTML=html;if($("fullVehicleGrid"))$("fullVehicleGrid").innerHTML=html;
-  $("vehicleUpdated").textContent="Aktualizováno "+$("clock").textContent;
+  if($("vehicleGrid"))$("vehicleGrid").innerHTML=html;
+  if($("fullVehicleGrid"))$("fullVehicleGrid").innerHTML=html;
+  if($("vehicleUpdated"))$("vehicleUpdated").textContent="Aktualizováno "+($("clock")?.textContent||"");
 }
 function renderMap(active) {
   const host=$("mapStops");
@@ -183,12 +185,14 @@ function renderVehicleDetail(active) {
   panel.querySelector(".vehicle-detail-close").addEventListener("click",()=>{selectedVehicleId=null;selectedLine=null;selectedStop=null;panel.remove();updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));});
 }
 function renderDeparturesTable(now) {
+ if(!$("departureRows"))return;
  const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"Centrum";
  const list=getStopDepartures(now,stop,line);
  $("departureRows").innerHTML=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="63"?"gold":"")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag '+(d.delay===0?'on-time':d.delay<=7?'minor':'major')+'">'+(d.delay===0?'Včas':'+'+d.delay+' min')+'</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
 }
 function populateStopFilter() {
- const select=$("stopFilter"),current=select.value||"Centrum";
+ const select=$("stopFilter");if(!select)return;
+ const current=select.value||"Centrum";
  const stops=[...new Set(Object.values(timetable).flat().flatMap(d=>d.stops.slice(0,-1).map(s=>s[0])))].sort((a,b)=>a.localeCompare(b,"cs"));
  select.innerHTML=stops.map(s=>'<option value="'+s+'">'+s+'</option>').join("");
  select.value=stops.includes(current)?current:(stops.includes("Centrum")?"Centrum":stops[0]||"");
@@ -251,3 +255,41 @@ initialize().catch(error=>{
   $("compactDepartures").innerHTML='<div class="empty-state">Nepodařilo se načíst timetable.json.</div>';
 });
 setInterval(render,1000);
+
+let mapScale=1,mapOffsetX=0,mapOffsetY=0,mapPointers=new Map(),mapGestureStart=null;
+function applyMapTransform(){
+ const stage=$("mapStage");if(!stage)return;
+ stage.style.transform="translate("+mapOffsetX+"px,"+mapOffsetY+"px) scale("+mapScale+")";
+}
+function changeMapZoom(factor){
+ mapScale=Math.max(1,Math.min(4,mapScale*factor));
+ if(mapScale===1){mapOffsetX=0;mapOffsetY=0;}
+ applyMapTransform();
+}
+$("mapZoomIn").addEventListener("click",()=>changeMapZoom(1.25));
+$("mapZoomOut").addEventListener("click",()=>changeMapZoom(0.8));
+$("mapZoomReset").addEventListener("click",()=>{mapScale=1;mapOffsetX=0;mapOffsetY=0;applyMapTransform();});
+const mapViewport=$("schematic");
+mapViewport.addEventListener("wheel",event=>{
+ event.preventDefault();
+ const rect=mapViewport.getBoundingClientRect(),cx=event.clientX-rect.left-rect.width/2,cy=event.clientY-rect.top-rect.height/2;
+ const old=mapScale;mapScale=Math.max(1,Math.min(4,mapScale*(event.deltaY<0?1.15:0.87)));
+ const ratio=mapScale/old;mapOffsetX=cx-(cx-mapOffsetX)*ratio;mapOffsetY=cy-(cy-mapOffsetY)*ratio;
+ applyMapTransform();
+},{passive:false});
+mapViewport.addEventListener("touchstart",event=>{
+ if(event.touches.length===2){
+  const dx=event.touches[0].clientX-event.touches[1].clientX,dy=event.touches[0].clientY-event.touches[1].clientY;
+  mapGestureStart={distance:Math.hypot(dx,dy),scale:mapScale};
+ }
+},{passive:true});
+mapViewport.addEventListener("touchmove",event=>{
+ if(event.touches.length===2&&mapGestureStart){
+  event.preventDefault();
+  const dx=event.touches[0].clientX-event.touches[1].clientX,dy=event.touches[0].clientY-event.touches[1].clientY;
+  mapScale=Math.max(1,Math.min(4,mapGestureStart.scale*Math.hypot(dx,dy)/mapGestureStart.distance));
+  if(mapScale===1){mapOffsetX=0;mapOffsetY=0;}
+  applyMapTransform();
+ }
+},{passive:false});
+mapViewport.addEventListener("touchend",event=>{if(event.touches.length<2)mapGestureStart=null;},{passive:true});
