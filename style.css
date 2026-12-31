@@ -287,3 +287,11 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
  body:has(#view-live.active) .map-vehicle b{font-size:8px}
  body:has(#view-live.active) .map-vehicle .vehicle-arrow{font-size:13px}
 }
+
+/* Linka 74 – tmavě hnědé označení zastávek a případných vozidel. */
+.map-stop-icon.stop-line-74{background:#5b321d}
+.map-stop-icon.stop-line-74.selected{background:#fff;color:#5b321d}
+.map-vehicle.line-74{background:#5b321d}
+.popup-line.line-74{background:#5b321d}
+.line-badge.brown{background:#eee5df;color:#5b321d}
+.map-footer .legend-dot.brown{background:#5b321d}
