@@ -209,3 +209,21 @@ body:has(#view-live.active) .map-stage .map-vector{vector-effect:non-scaling-str
 /* Avoid GPU bitmap caching of the SVG during zoom; keep it vector-rendered. */
 .map-stage{will-change:auto;backface-visibility:visible}
 .map-stage .map-vector{shape-rendering:geometricPrecision}
+
+/* Vehicle details return to the bottom-right corner of the live map. */
+body:has(#view-live.active) #vehicleDetail.vehicle-detail{
+ position:absolute!important;
+ left:auto!important;top:auto!important;
+ right:16px!important;bottom:16px!important;
+ transform:none!important;
+ width:min(280px,calc(100% - 32px));
+ max-height:min(65%,520px);
+}
+@media(max-width:700px){
+ body:has(#view-live.active) #vehicleDetail.vehicle-detail{
+  right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
+  left:auto!important;top:auto!important;
+  width:min(205px,calc(100% - 88px));
+  max-height:54%;
+ }
+}
