@@ -228,7 +228,16 @@ function renderMap(active) {
     {name:"Kašparova",x:1077,y:436,lines:["63"]},
     {name:"Laciná",x:1080,y:525,lines:["63"]},
     {name:"Okružní",x:1078,y:611,lines:["63"]},
-    {name:"OC Euronea",x:830,y:607,lines:["63"]}
+    {name:"OC Euronea",x:830,y:607,lines:["63"]},
+    {name:"ZŠ Ana",x:1301,y:587,lines:["74"]},
+    {name:"Černínská",x:1299,y:490,lines:["74"]},
+    {name:"Bazén",x:1298,y:407,lines:["74"]},
+    {name:"Sídliště Lamovská",x:1391,y:390,lines:["74"]},
+    {name:"Školní",x:1534,y:362,lines:["74"]},
+    {name:"VŠ umění",x:1567,y:311,lines:["74"]},
+    {name:"Mlýnská",x:1472,y:313,lines:["74"]},
+    {name:"Lamovské náměstí",x:1372,y:314,lines:["74"]},
+    {name:"K náměstí",x:1215,y:317,lines:["74"]}
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
