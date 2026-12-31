@@ -53,6 +53,12 @@
 
       <section class="view" id="view-vehicles">
         <div class="page-intro"><div><h2>Vozidla</h2><p>Přehled vozidel právě zařazených do provozu na linkách 22 a 63.</p></div></div>
+        <div class="stats-grid vehicle-stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>VOZIDLA V PROVOZU</span><span class="stat-icon">▣</span></div><strong id="activeCount">0</strong><small>Aktuálně jedoucí spoje</small></article>
+          <article class="stat-card"><div class="stat-top"><span>AKTIVNÍ LINKY</span><span class="stat-icon">↗</span></div><strong id="lineCount">0</strong><small>Počet linek v provozu</small></article>
+          <article class="stat-card"><div class="stat-top"><span>NEJBLIŽŠÍ ODJEZD</span><span class="stat-icon">◷</span></div><strong class="stat-time" id="nextDeparture">—</strong><small id="nextDepartureInfo">Načítání odjezdu</small></article>
+          <article class="stat-card"><div class="stat-top"><span>REŽIM PROVOZU</span><span class="stat-icon">◉</span></div><strong class="system-ok" id="serviceLabel">Načítání</strong><small id="serviceSub">—</small></article>
+        </div>
         <section class="panel vehicles-panel">
           <div class="panel-heading"><div><span class="eyebrow">AUTOMATICKÉ SLEDOVÁNÍ</span><h3>Vozidla právě v provozu</h3></div><span class="subtle" id="vehicleUpdated">Aktualizace každou sekundu</span></div>
           <div id="fullVehicleGrid" class="vehicle-grid"><div class="empty-state">Načítám provoz…</div></div>
