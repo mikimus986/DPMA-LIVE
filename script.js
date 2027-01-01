@@ -150,7 +150,7 @@ function getTripPosition(trip,now) {
     mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   } else if(trip.line==="74"){
-    const forward=[[830,737],[990,720],[966,687],[966,639],[1301,589],[1301,393],[1448,389],[1568,353],[1566,318],[1472,318],[1372,318],[1215,318],[1102,318]];
+    const forward=[[830,737],[990,720],[966,687],[1301,589],[1301,490],[1301,393],[1448,389],[1568,353],[1566,318],[1472,318],[1372,318],[1215,318],[1102,318]];
     const path=trip.dir.from==="Lamovská"?forward.slice().reverse():forward;
     const a=path[index],b=path[Math.min(index+1,path.length-1)];
     mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
@@ -238,8 +238,8 @@ function renderMap(active) {
     {name:"Okružní",x:1078,y:611,lines:["63"]},
     {name:"OC Euronea",x:830,y:607,lines:["63"]},
     {name:"Kolombus",x:830,y:737,lines:["74"]},
-    {name:"ZŠ Ana",x:966,y:639,lines:["74"]},
-    {name:"Černínská",x:1301,y:589,lines:["74"]},
+    {name:"ZŠ Ana",x:1301,y:589,lines:["74"]},
+    {name:"Černínská",x:1301,y:490,lines:["74"]},
     {name:"Bazén",x:1301,y:393,lines:["74"]},
     {name:"Sídliště Lamovská",x:1448,y:389,lines:["74"]},
     {name:"Školní",x:1568,y:353,lines:["74"]},
@@ -252,7 +252,7 @@ function renderMap(active) {
   const routePaths={
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
     "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
-    "74":"M830 737 L990 720 L966 687 L966 639 L1301 589 L1301 393 L1448 389 L1568 353 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318"
+    "74":"M830 737 L990 720 L966 687 L1301 589 L1301 490 L1301 393 L1448 389 L1568 353 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318"
   };
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
