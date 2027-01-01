@@ -85,10 +85,10 @@ function stableHash(value) {
 function delayForTrip(trip) {
   const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time);
   const bucket=seed%100,value=(seed>>>7)%1000;
-  // Most trips run on time; larger delays are uncommon and capped at 5 minutes.
+  // 82% on time, 15% delayed by 1-4 minutes, 3% delayed by 5-10 minutes.
   if(bucket<82)return 0;
-  if(bucket<97)return 1+(value%2);
-  return 3+(value%3);
+  if(bucket<97)return 1+(value%4);
+  return 5+(value%6);
 }
 function buildTripTimeline(trip) {
   const stops=trip.dir.stops,actualTimes=[trip.time],delays=[0];
@@ -99,10 +99,10 @@ function buildTripTimeline(trip) {
     else {
       const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time+"|change|"+i);
       const change=[-1,0,1][seed%3];
-      delay=Math.max(0,Math.min(5,delay+change));
+      delay=Math.max(0,Math.min(10,delay+change));
     }
     const actual=Math.max(actualTimes[i-1]+1,scheduled+delay);
-    delay=Math.max(0,Math.min(5,actual-scheduled));
+    delay=Math.max(0,Math.min(10,actual-scheduled));
     actualTimes.push(actual);
     delays.push(delay);
   }
