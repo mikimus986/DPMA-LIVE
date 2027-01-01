@@ -271,11 +271,20 @@
         }
       ],
       "vehicle": {
-        "type": "Neznámý typ",
+        "type": "SOR NS 12 / Solaris Urbino Electric 12",
         "fleetNumbers": [
-          2301,
-          2302
-        ]
+          2501,
+          2502,
+          2503,
+          2701
+        ],
+        "vehicleTypes": [
+          "SOR NS 12",
+          "SOR NS 12",
+          "SOR NS 12",
+          "Solaris Urbino Electric 12"
+        ],
+        "allocation": "75% SOR NS 12, 25% Solaris Urbino Electric 12"
       }
     },
     "63": {
