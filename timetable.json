@@ -295,6 +295,65 @@
               13
             ]
           ]
+        },
+        {
+          "from": "Lamovská",
+          "to": "Kolombus",
+          "firstDeparture": "08:20",
+          "stops": [
+            [
+              "Lamovská",
+              0
+            ],
+            [
+              "K náměstí",
+              1
+            ],
+            [
+              "Lamovské náměstí",
+              2
+            ],
+            [
+              "Mlýnská",
+              3
+            ],
+            [
+              "VŠ umění",
+              4
+            ],
+            [
+              "Školní",
+              5
+            ],
+            [
+              "Sídliště Lamovská",
+              6
+            ],
+            [
+              "Bazén",
+              7
+            ],
+            [
+              "Černínská",
+              8
+            ],
+            [
+              "ZŠ Ana",
+              9
+            ],
+            [
+              "Okružní",
+              11
+            ],
+            [
+              "Centrum",
+              12
+            ],
+            [
+              "Kolombus",
+              13
+            ]
+          ]
         }
       ],
       "vehicle": {
