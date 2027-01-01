@@ -47,31 +47,42 @@ function buildDepartures() {
   });
   const trips=result.filter(x=>x.line===line).sort((a,b)=>a.time-b.time||a.dir.id.localeCompare(b.dir.id));
   const fleet=[];
+  const singleDirection=dirs.length===1;
+  let singleDirectionTripIndex=0;
+  if(singleDirection){
+   // A one-way line still needs two real, stable courses. Alternate them so
+   // each vehicle has a full headway cycle to complete its run before reuse.
+   for(let i=0;i<2;i++)fleet.push({
+    id:line+"-"+String(i+1).padStart(2,"0"),
+    terminal:dirs[0].from,
+    availableAt:0
+   });
+  }
   trips.forEach(trip=>{
    const terminal=trip.dir.from;
-   // Reuse the vehicle assigned to this terminal even if it is running late.
-   // Never create another course just because the assigned vehicle is delayed.
-   let v=fleet.filter(x=>x.terminal===terminal).sort((a,b)=>a.availableAt-b.availableAt)[0];
-   if(!v&&fleet.length<2){
-    v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal,availableAt:0};
-    fleet.push(v);
-   }
-   if(v){
-    trip.scheduledTime=trip.time;
-    // The departure is postponed until the vehicle has arrived and rested.
-    trip.time=Math.max(trip.time,v.availableAt);
-    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
-    trip.vehicleId=v.id;
-    const lastIndex=trip.dir.stops.length-1;
-    const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
-    v.terminal=trip.dir.to;
-    // Keep only the break time that fits before the next scheduled departure.
-    // If arrival is already late, dispatch immediately on arrival (zero break).
-    v.availableAt=trip.arrival+finalDelay;
+   let v;
+   if(singleDirection){
+    v=fleet[singleDirectionTripIndex%2];
+    singleDirectionTripIndex++;
    }else{
-    // Safety fallback for an inconsistent timetable; do not create course 03+.
-    trip.vehicleId=line+"-01";
+    // For two-way lines, each vehicle returns to the opposite terminal.
+    v=fleet.filter(x=>x.terminal===terminal).sort((a,b)=>a.availableAt-b.availableAt)[0];
+    if(!v&&fleet.length<2){
+     v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal,availableAt:0};
+     fleet.push(v);
+    }
    }
+   if(!v)throw new Error("Nelze přiřadit vozidlo na lince "+line);
+   trip.scheduledTime=trip.time;
+   // Keep the published timetable intact; only delay a trip when its assigned
+   // vehicle has not yet returned to the departure terminal.
+   trip.time=Math.max(trip.time,v.availableAt);
+   trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
+   trip.vehicleId=v.id;
+   const lastIndex=trip.dir.stops.length-1;
+   const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
+   v.terminal=trip.dir.to;
+   v.availableAt=trip.arrival+finalDelay;
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=dailyNumbers[line]||[];
