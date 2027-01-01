@@ -53,10 +53,12 @@ function buildDepartures() {
   const vehicleCount=line==="23"?(weekend?3:4):(line==="74"?2:(weekend?1:2));
   const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
   const directionCounters=new Map();
+  let line23TripIndex=0;
   trips.forEach(trip=>{
    const directionIndex=directionCounters.get(trip.dir.id)||0;
    directionCounters.set(trip.dir.id,directionIndex+1);
-   const v=line==="23"?(weekend?fleet[directionIndex%3]:fleet[(trip.dir.id===dirs[0].id?0:2)+(directionIndex%2)]):fleet[weekend&&line!=="74"?0:directionIndex%2];
+   // All line 23 courses are shared across both directions.
+   const v=line==="23"?fleet[line23TripIndex++%vehicleCount]:fleet[weekend&&line!=="74"?0:directionIndex%2];
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
