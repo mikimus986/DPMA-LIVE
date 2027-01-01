@@ -49,13 +49,13 @@ function buildDepartures() {
   // alternating by trip number in each direction; weekends use one bus
   // alternating between the two directions, as specified in the timetable.
   const trips=result.filter(x=>x.line===line);
-  const vehicleCount=weekend?1:2;
+  const vehicleCount=line==="74"?2:(weekend?1:2);
   const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
   const directionCounters=new Map();
   trips.forEach(trip=>{
    const directionIndex=directionCounters.get(trip.dir.id)||0;
    directionCounters.set(trip.dir.id,directionIndex+1);
-   const v=fleet[weekend?0:directionIndex%2];
+   const v=fleet[weekend&&line!=="74"?0:directionIndex%2];
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
