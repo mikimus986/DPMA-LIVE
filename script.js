@@ -29,7 +29,8 @@ function buildDepartures() {
  const dailyNumbers={
   "22":seededShuffle(Array.from({length:17},(_,i)=>2701+i),seed^0x22a11),
   "63":[],
-  "74":[]
+  "74":[],
+  "23":[2301,2302]
  };
  const shared63to74=seededShuffle(Array.from({length:18},(_,i)=>2601+i),seed^0x6374);
  dailyNumbers["63"]=shared63to74.slice(0,9);
@@ -156,6 +157,13 @@ function getTripPosition(trip,now) {
     mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   }
+  else if(trip.line==="23"){
+    const forward=[[747,1090],[706,1090],[706,971],[731,971],[805,964],[816,915],[816,884],[816,777],[715,750],[830,737],[967,710],[1078,611],[1112,578],[1080,525],[1077,436],[1102,319],[1215,318],[1241,268],[1164,150],[1151,203]];
+    const path=trip.dir.from==="Avion"?forward.slice().reverse():forward;
+    const a=path[index],b=path[Math.min(index+1,path.length-1)];
+    mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
+    mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  }
   return {stop:current[0],next:next[0],progress,mapX,mapY,mapAngle,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:timeline.delays[index]};
 }
 function activeTrips(now) {
@@ -211,10 +219,10 @@ function renderCompact(next,now) {
  const host=$("compactDepartures");
  if(!host)return;
  if(!next.length){host.innerHTML='<div class="empty-state">Dnes už nejsou naplánované žádné odjezdy.</div>';return;}
- host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="22"?"green":d.line==="63"?"orange":"brown")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
+ host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="22"?"green":d.line==="63"?"orange":d.line==="74"?"brown":"light-brown")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
 }
 function renderVehicles(active) {
-  const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="22"?"green":v.line==="63"?"orange":"brown")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
+  const html=active.length?active.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="22"?"green":v.line==="63"?"orange":v.line==="74"?"brown":"light-brown")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
   if($("vehicleGrid"))$("vehicleGrid").innerHTML=html;
   if($("fullVehicleGrid"))$("fullVehicleGrid").innerHTML=html;
   if($("vehicleUpdated"))$("vehicleUpdated").textContent="Aktualizováno "+($("clock")?.textContent||"");
@@ -222,7 +230,7 @@ function renderVehicles(active) {
 function renderMap(active) {
   const host=$("mapStops");
   const points=[
-    {name:"Centrum",x:967,y:710,lines:["22","63","74"]},
+    {name:"Centrum",x:967,y:710,lines:["22","63","74","23"]},
     {name:"Hlavní nádraží",x:1029,y:772,lines:["22"]},
     {name:"Nové dvory",x:1209,y:784,lines:["22"]},
     {name:"Lesní",x:1431,y:784,lines:["22"]},
@@ -230,14 +238,14 @@ function renderMap(active) {
     {name:"Česká",x:1648,y:503,lines:["22"]},
     {name:"Nová Čtvrť",x:1730,y:454,lines:["22"]},
     {name:"Strnadova",x:1785,y:393,lines:["22"]},
-    {name:"Lamovská",x:1102,y:319,lines:["63","74"]},
+    {name:"Lamovská",x:1102,y:319,lines:["63","74","23"]},
     {name:"Nové Mlýny",x:998,y:319,lines:["63"]},
     {name:"Novoměstská",x:1012,y:363,lines:["63"]},
-    {name:"Kašparova",x:1077,y:436,lines:["63"]},
-    {name:"Laciná",x:1080,y:525,lines:["63"]},
-    {name:"Okružní",x:1078,y:611,lines:["63","74"]},
+    {name:"Kašparova",x:1077,y:436,lines:["63","23"]},
+    {name:"Laciná",x:1080,y:525,lines:["63","23"]},
+    {name:"Okružní",x:1078,y:611,lines:["63","74","23"]},
     {name:"OC Euronea",x:830,y:607,lines:["63"]},
-    {name:"Kolombus",x:830,y:737,lines:["74"]},
+    {name:"Kolombus",x:830,y:737,lines:["74","23"]},
     {name:"ZŠ Ana",x:1301,y:589,lines:["74"]},
     {name:"Černínská",x:1301,y:490,lines:["74"]},
     {name:"Bazén",x:1301,y:393,lines:["74"]},
@@ -246,13 +254,23 @@ function renderMap(active) {
     {name:"VŠ umění",x:1566,y:318,lines:["74"]},
     {name:"Mlýnská",x:1472,y:318,lines:["74"]},
     {name:"Lamovské náměstí",x:1372,y:318,lines:["74"]},
-    {name:"K náměstí",x:1215,y:318,lines:["74"]}
+    {name:"K náměstí",x:1215,y:318,lines:["74","23"]},
+    {name:"Lázně",x:747,y:1090,lines:["23"]},
+    {name:"Sminov, smyčka",x:731,y:971,lines:["23"]},
+    {name:"Arturova",x:816,y:884,lines:["23"]},
+    {name:"Nové nádraží",x:816,y:777,lines:["23"]},
+    {name:"U nádraží",x:715,y:750,lines:["23"]},
+    {name:"Na mostě",x:1112,y:578,lines:["23"]},
+    {name:"Halasova",x:1241,y:268,lines:["23"]},
+    {name:"Food-court",x:1164,y:150,lines:["23"]},
+    {name:"Avion",x:1151,y:203,lines:["23"]}
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
     "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
-    "74":"M830 737 L967 710 L1078 611 L1301 589 L1301 490 L1301 393 L1392 391 L1536 363 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318"
+    "74":"M830 737 L967 710 L1078 611 L1301 589 L1301 490 L1301 393 L1392 391 L1536 363 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318",
+    "23":"M747 1090 L706 1090 L706 971 L731 971 L805 964 L816 915 L816 884 L816 777 L715 750 L830 737 L967 710 L1078 611 L1112 578 L1080 525 L1077 436 L1102 319 L1215 318 L1241 268 L1164 150 L1151 203"
   };
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
@@ -278,7 +296,7 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1392,391],"Školní":[1536,363],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,337]};
+  const points={"Lázně":[747,1090],"Sminov, smyčka":[731,971],"Arturova":[816,884],"Nové nádraží":[816,777],"U nádraží":[715,750],"Na mostě":[1112,578],"Halasova":[1241,268],"Food-court":[1164,150],"Avion":[1151,203],"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1392,391],"Školní":[1536,363],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,337]};
   const a=points[vehicle.position.stop]||points[vehicle.dir.from],b=points[vehicle.position.next]||a;
   const x=a[0]+(b[0]-a[0])*vehicle.position.progress,y=a[1]+(b[1]-a[1])*vehicle.position.progress;
   panel.style.left=(x/2048*100)+"%";panel.style.top=(y/1245*100)+"%";panel.style.right="auto";panel.style.bottom="auto";
@@ -341,7 +359,7 @@ document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=
 $("mapStops").addEventListener("click",event=>{
   if(suppressMapClick){suppressMapClick=false;return;}
   const vehicle=event.target.closest("[data-vehicle-id]");
-  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-74")?"74":vehicle.classList.contains("line-63")?"63":"22";selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
+  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-74")?"74":vehicle.classList.contains("line-63")?"63":vehicle.classList.contains("line-74")?"74":"23";selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
   const stop=event.target.closest("[data-stop]");
   if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
   if(event.target.closest(".map-stop-popup"))return;
