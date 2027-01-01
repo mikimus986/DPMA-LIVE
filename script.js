@@ -310,11 +310,14 @@ function renderVehicleDetail(active) {
   panel.innerHTML='<button type="button" class="vehicle-detail-close" aria-label="Zavřít">×</button><div class="vehicle-detail-status">'+status+'</div><div class="eyebrow">PODROBNOSTI VOZIDLA</div><h3>Linka '+vehicle.line+'</h3><div class="vehicle-detail-course">Kurz '+vehicle.vehicleId+'</div><div class="vehicle-detail-type">'+vehicle.vehicleType+' · '+vehicle.vehicle+'</div><div class="vehicle-detail-route">'+vehicle.dir.from+' → '+vehicle.dir.to+'</div><div class="vehicle-detail-heading">Jízdní řád vozidla</div><div class="vehicle-timetable">'+rows+'</div>';
   panel.querySelector(".vehicle-detail-close").addEventListener("click",()=>{selectedVehicleId=null;selectedLine=null;selectedStop=null;panel.remove();updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));});
 }
+let lastDeparturesMarkup="";
 function renderDeparturesTable(now) {
  if(!$("departureRows"))return;
  const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"Centrum";
  const list=getStopDepartures(now,stop,line);
- $("departureRows").innerHTML=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="22"?"green":d.line==="63"?"orange":"brown")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag '+(d.delay===0?'on-time':d.delay<=7?'minor':'major')+'">'+(d.delay===0?'Včas':'+'+d.delay+' min')+'</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
+ const markup=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="22"?"green":d.line==="63"?"orange":d.line==="74"?"brown":"light-brown")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag '+(d.delay===0?'on-time':d.delay<=7?'minor':'major')+'">'+(d.delay===0?'Včas':'+'+d.delay+' min')+'</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
+ // Avoid replacing identical rows every seven seconds; this prevents visible flashing.
+ if(markup!==lastDeparturesMarkup){$("departureRows").innerHTML=markup;lastDeparturesMarkup=markup;}
 }
 function populateStopFilter() {
  const select=$("stopFilter");if(!select)return;
