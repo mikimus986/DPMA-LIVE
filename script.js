@@ -149,7 +149,6 @@ function getTripPosition(trip,now) {
     const a=leg[segment],b=leg[segment+1],f=lengths[segment]?target/lengths[segment]:0;
     mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
-  }
   } else if(trip.line==="74"){
     const path=[[830,784],[990,767],[964,727],[964,680],[1299,626],[1299,418],[1446,414],[1568,376],[1565,337],[1472,337],[1372,337],[1215,337],[1102,337]];
     const a=path[index],b=path[Math.min(index+1,path.length-1)];
