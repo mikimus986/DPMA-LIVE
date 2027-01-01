@@ -50,13 +50,13 @@ function buildDepartures() {
   // alternating by trip number in each direction; weekends use one bus
   // alternating between the two directions, as specified in the timetable.
   const trips=result.filter(x=>x.line===line);
-  const vehicleCount=line==="23"?4:(line==="74"?2:(weekend?1:2));
+  const vehicleCount=line==="23"?(weekend?3:4):(line==="74"?2:(weekend?1:2));
   const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
   const directionCounters=new Map();
   trips.forEach(trip=>{
    const directionIndex=directionCounters.get(trip.dir.id)||0;
    directionCounters.set(trip.dir.id,directionIndex+1);
-   const v=fleet[weekend&&line!=="74"?0:directionIndex%2];
+   const v=line==="23"?(weekend?fleet[(directionCounters.get(trip.dir.id)||1)%3]:fleet[(trip.dir.id===dirs[0].id?0:2)+(directionIndex%2)]):fleet[weekend&&line!=="74"?0:directionIndex%2];
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
@@ -65,7 +65,7 @@ function buildDepartures() {
   const numbers=dailyNumbers[line]||[];
   fleet.forEach((v,i)=>{
    v.fleetNumber=numbers[i]??(line==="22"?2701+i:2601+i);
-   v.type=line==="23"?(i===3?"Solaris Urbino Electric 12":"SOR NS 12"):cfg.type;
+   v.type=line==="23"?(weekend?(i===2?"Solaris Urbino Electric 12":"SOR NS 12"):(i===3?"Solaris Urbino Electric 12":"SOR NS 12")):cfg.type;
   });
   trips.forEach(trip=>{
    const v=fleet.find(x=>x.id===trip.vehicleId);
