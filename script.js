@@ -150,7 +150,7 @@ function getTripPosition(trip,now) {
     mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   } else if(trip.line==="74"){
-    const forward=[[830,737],[967,710],[1078,611],[1301,589],[1301,490],[1301,393],[1392,416],[1536,386],[1566,318],[1472,318],[1372,318],[1215,318],[1102,318]];
+    const forward=[[830,737],[967,710],[1078,611],[1301,589],[1301,490],[1301,393],[1392,391],[1536,363],[1566,318],[1472,318],[1372,318],[1215,318],[1102,318]];
     const path=trip.dir.from==="Lamovská"?forward.slice().reverse():forward;
     const a=path[index],b=path[Math.min(index+1,path.length-1)];
     mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
@@ -230,7 +230,7 @@ function renderMap(active) {
     {name:"Česká",x:1648,y:503,lines:["22"]},
     {name:"Nová Čtvrť",x:1730,y:454,lines:["22"]},
     {name:"Strnadova",x:1785,y:393,lines:["22"]},
-    {name:"Lamovská",x:1102,y:319,lines:["63"]},
+    {name:"Lamovská",x:1102,y:319,lines:["63","74"]},
     {name:"Nové Mlýny",x:998,y:319,lines:["63"]},
     {name:"Novoměstská",x:1012,y:363,lines:["63"]},
     {name:"Kašparova",x:1077,y:436,lines:["63"]},
@@ -278,7 +278,7 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1448,389],"Školní":[1568,353],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,337]};
+  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1392,391],"Školní":[1536,363],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,337]};
   const a=points[vehicle.position.stop]||points[vehicle.dir.from],b=points[vehicle.position.next]||a;
   const x=a[0]+(b[0]-a[0])*vehicle.position.progress,y=a[1]+(b[1]-a[1])*vehicle.position.progress;
   panel.style.left=(x/2048*100)+"%";panel.style.top=(y/1245*100)+"%";panel.style.right="auto";panel.style.bottom="auto";
