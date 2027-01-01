@@ -80,7 +80,7 @@
 .map-stop-popup>small{font-size:9px;color:#8b8e97;margin:5px 0 7px}
 .stop-popup-close{position:absolute;right:5px;top:4px;border:0;background:#f0f0f2;border-radius:50%;width:21px;height:21px;font-size:16px;line-height:1;cursor:pointer}
 .popup-line{border:0;border-radius:5px;color:#fff;font:800 10px Manrope;padding:5px 9px;margin-right:5px;cursor:pointer}
-.popup-line.line-22{background:#00a947}.popup-line.line-63{background:#ed7014}
+.popup-line.line-22{background:#00a947}.popup-line.line-63{background:#ed7014}.popup-line.line-74{background:#5b321d;color:#fff}
 .map-note{z-index:8;bottom:8px;left:8px;color:#eee;background:#333b;padding:5px 8px}
 .vehicle-detail{z-index:10}
 @media(max-width:1050px){.schematic{height:auto}}
