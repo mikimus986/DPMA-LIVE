@@ -150,6 +150,12 @@ function getTripPosition(trip,now) {
     mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   }
+  } else if(trip.line==="74"){
+    const path=[[830,784],[990,767],[964,727],[964,680],[1299,626],[1299,418],[1446,414],[1568,376],[1565,337],[1472,337],[1372,337],[1215,337],[1102,337]];
+    const a=path[index],b=path[Math.min(index+1,path.length-1)];
+    mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
+    mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  }
   return {stop:current[0],next:next[0],progress,mapX,mapY,mapAngle,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:timeline.delays[index]};
 }
 function activeTrips(now) {
@@ -231,20 +237,22 @@ function renderMap(active) {
     {name:"Laciná",x:1080,y:525,lines:["63"]},
     {name:"Okružní",x:1078,y:611,lines:["63"]},
     {name:"OC Euronea",x:830,y:607,lines:["63"]},
-    {name:"ZŠ Ana",x:1301,y:587,lines:["74"]},
-    {name:"Černínská",x:1299,y:490,lines:["74"]},
-    {name:"Bazén",x:1298,y:407,lines:["74"]},
-    {name:"Sídliště Lamovská",x:1391,y:390,lines:["74"]},
-    {name:"Školní",x:1534,y:362,lines:["74"]},
-    {name:"VŠ umění",x:1567,y:311,lines:["74"]},
-    {name:"Mlýnská",x:1472,y:313,lines:["74"]},
-    {name:"Lamovské náměstí",x:1372,y:314,lines:["74"]},
-    {name:"K náměstí",x:1215,y:317,lines:["74"]}
+    {name:"Kolombus",x:830,y:784,lines:["74"]},
+    {name:"ZŠ Ana",x:964,y:680,lines:["74"]},
+    {name:"Černínská",x:1299,y:626,lines:["74"]},
+    {name:"Bazén",x:1299,y:418,lines:["74"]},
+    {name:"Sídliště Lamovská",x:1446,y:414,lines:["74"]},
+    {name:"Školní",x:1568,y:376,lines:["74"]},
+    {name:"VŠ umění",x:1565,y:337,lines:["74"]},
+    {name:"Mlýnská",x:1472,y:337,lines:["74"]},
+    {name:"Lamovské náměstí",x:1372,y:337,lines:["74"]},
+    {name:"K náměstí",x:1215,y:337,lines:["74"]}
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
-    "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607"
+    "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
+    "74":"M830 784 L990 767 L964 727 L964 680 L1299 626 L1299 418 L1446 414 L1568 376 L1565 337 L1472 337 L1372 337 L1215 337 L1102 337"
   };
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
