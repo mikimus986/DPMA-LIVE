@@ -277,7 +277,7 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607]};
+  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,784],"ZŠ Ana":[964,680],"Černínská":[1299,626],"Bazén":[1299,418],"Sídliště Lamovská":[1446,414],"Školní":[1568,376],"VŠ umění":[1565,337],"Mlýnská":[1472,337],"Lamovské náměstí":[1372,337],"K náměstí":[1215,337],"Lamovská":[1102,337]};
   const a=points[vehicle.position.stop]||points[vehicle.dir.from],b=points[vehicle.position.next]||a;
   const x=a[0]+(b[0]-a[0])*vehicle.position.progress,y=a[1]+(b[1]-a[1])*vehicle.position.progress;
   panel.style.left=(x/2048*100)+"%";panel.style.top=(y/1245*100)+"%";panel.style.right="auto";panel.style.bottom="auto";
