@@ -329,9 +329,15 @@ function populateStopFilter() {
  select.value=stops.includes(current)?current:(stops.includes("Centrum")?"Centrum":stops[0]||"");
 }
 function updateMapLineButtons(){document.querySelectorAll("[data-line-toggle]").forEach(b=>{const on=b.dataset.lineToggle===selectedLine;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on));});}
+let lastRenderedMinute=null;
 function render() {
   updateClock();
-  const now=pragueMinutes(), active=activeTrips(now), next=getNext(now);
+  const now=pragueMinutes();
+  // Timetable and vehicle positions have minute precision. Do not rebuild the
+  // whole map and departure lists every seven seconds when nothing can change.
+  if(now===lastRenderedMinute)return;
+  lastRenderedMinute=now;
+  const active=activeTrips(now), next=getNext(now);
   renderStats(now,active,next);renderCompact(next,now);renderVehicles(active);renderMap(active);renderVehicleDetail(active);updateMapLineButtons();renderDeparturesTable(now);
 }
 function showView(name) {
