@@ -299,3 +299,11 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 /* Linka 74: výrazná tmavě hnědá trasa a vozidla. */
 .map-route-path.route-74{stroke:#5b321d;stroke-width:7}
 .map-vehicle.line-74{background:#5b321d;color:#fff}
+
+/* Linka 23 – světle hnědá. */
+.line-badge.light-brown,.table-route.light-brown{background:#f2e3d6;color:#9a6038}
+.vehicle-symbol.light-brown{background:#f2e3d6;color:#9a6038}
+.popup-line.line-23{background:#c58a5a;color:#fff}
+.map-route-path.route-23{stroke:#c58a5a;stroke-width:7;opacity:1}
+.map-vehicle.line-23{background:#c58a5a;color:#fff}
+.legend-dot.light-brown{background:#c58a5a}
