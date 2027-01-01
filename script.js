@@ -56,7 +56,7 @@ function buildDepartures() {
   trips.forEach(trip=>{
    const directionIndex=directionCounters.get(trip.dir.id)||0;
    directionCounters.set(trip.dir.id,directionIndex+1);
-   const v=line==="23"?(weekend?fleet[(directionCounters.get(trip.dir.id)||1)%3]:fleet[(trip.dir.id===dirs[0].id?0:2)+(directionIndex%2)]):fleet[weekend&&line!=="74"?0:directionIndex%2];
+   const v=line==="23"?(weekend?fleet[directionIndex%3]:fleet[(trip.dir.id===dirs[0].id?0:2)+(directionIndex%2)]):fleet[weekend&&line!=="74"?0:directionIndex%2];
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
