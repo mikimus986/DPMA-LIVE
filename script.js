@@ -150,7 +150,10 @@ function getTripPosition(trip,now) {
       [[967,710],[967,660],[889,600],[867,607],[830,607]]
     ];
     const reverse=trip.dir.from==="OC Euronea";
-    let leg=forward[index]||forward[forward.length-1];
+    // Reverse trips must traverse the forward route legs in reverse order,
+    // not merely reverse the coordinates of the same leg index.
+    let leg=reverse?forward[forward.length-1-index]:forward[index];
+    leg=leg||forward[forward.length-1];
     if(reverse)leg=leg.slice().reverse();
     const lengths=[];let total=0;
     for(let k=1;k<leg.length;k++){const d=Math.hypot(leg[k][0]-leg[k-1][0],leg[k][1]-leg[k-1][1]);lengths.push(d);total+=d;}
