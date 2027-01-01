@@ -30,7 +30,7 @@ function buildDepartures() {
   "22":seededShuffle(Array.from({length:17},(_,i)=>2701+i),seed^0x22a11),
   "63":[],
   "74":[],
-  "23":[2301,2302]
+  "23":seededShuffle(Array.from({length:21},(_,i)=>2501+i),seed^0x2301).slice(0,3).concat(seededShuffle(Array.from({length:17},(_,i)=>2701+i),seed^0x2302).slice(0,1))
  };
  const shared63to74=seededShuffle(Array.from({length:18},(_,i)=>2601+i),seed^0x6374);
  dailyNumbers["63"]=shared63to74.slice(0,9);
@@ -50,7 +50,7 @@ function buildDepartures() {
   // alternating by trip number in each direction; weekends use one bus
   // alternating between the two directions, as specified in the timetable.
   const trips=result.filter(x=>x.line===line);
-  const vehicleCount=line==="74"?2:(weekend?1:2);
+  const vehicleCount=line==="23"?4:(line==="74"?2:(weekend?1:2));
   const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
   const directionCounters=new Map();
   trips.forEach(trip=>{
@@ -65,7 +65,7 @@ function buildDepartures() {
   const numbers=dailyNumbers[line]||[];
   fleet.forEach((v,i)=>{
    v.fleetNumber=numbers[i]??(line==="22"?2701+i:2601+i);
-   v.type=cfg.type;
+   v.type=line==="23"?(i===3?"Solaris Urbino Electric 12":"SOR NS 12"):cfg.type;
   });
   trips.forEach(trip=>{
    const v=fleet.find(x=>x.id===trip.vehicleId);
