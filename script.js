@@ -23,6 +23,18 @@ function dateSeed() {
 }
 function buildDepartures() {
  const weekend=todayIsWeekend(),result=[];
+ // Daily deterministic shuffle: fleet numbers change each Prague calendar day,
+ // but remain fixed for each assigned vehicle throughout that day.
+ const seed=dateSeed();
+ const dailyNumbers={
+  "22":seededShuffle(Array.from({length:17},(_,i)=>2701+i),seed^0x22a11),
+  "63":[],
+  "74":[]
+ };
+ const shared63to74=seededShuffle(Array.from({length:18},(_,i)=>2601+i),seed^0x6374);
+ dailyNumbers["63"]=shared63to74.slice(0,9);
+ dailyNumbers["74"]=shared63to74.slice(9);
+
  Object.entries(timetable).forEach(([line,dirs])=>{
   dirs.forEach(dir=>{
    let t=mins(weekend?dir.weekendFirst:dir.weekdayFirst),guard=0;
@@ -62,7 +74,7 @@ function buildDepartures() {
    }
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
-  const numbers=(cfg.fleetNumbers||[]).slice();
+  const numbers=dailyNumbers[line]||[];
   fleet.forEach((v,i)=>{
    v.fleetNumber=numbers[i]??(line==="22"?2718+i-numbers.length:2601+i);
    v.type=cfg.type;
