@@ -64,7 +64,7 @@ function buildDepartures() {
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=dailyNumbers[line]||[];
   fleet.forEach((v,i)=>{
-   v.fleetNumber=numbers[i]??(line==="22"?2701+i:2601+i);
+   v.fleetNumber=line==="23"&&weekend&&i===2?numbers[3]:(numbers[i]??(line==="22"?2701+i:2601+i));
    v.type=line==="23"?(weekend?(i===2?"Solaris Urbino Electric 12":"SOR NS 12"):(i===3?"Solaris Urbino Electric 12":"SOR NS 12")):cfg.type;
   });
   trips.forEach(trip=>{
