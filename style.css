@@ -295,3 +295,7 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .vehicle-symbol.green{background:#e8f8ee;color:#008c3b}
 .vehicle-symbol.orange{background:#fff1e6;color:#c45a0a}
 .vehicle-symbol.brown{background:#eee5df;color:#5b321d}
+
+/* Linka 74: výrazná tmavě hnědá trasa a vozidla. */
+.map-route-path.route-74{stroke:#5b321d;stroke-width:7}
+.map-vehicle.line-74{background:#5b321d;color:#fff}
