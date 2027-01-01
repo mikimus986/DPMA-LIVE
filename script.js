@@ -150,7 +150,7 @@ function getTripPosition(trip,now) {
     mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   } else if(trip.line==="74"){
-    const forward=[[830,784],[990,767],[964,727],[964,680],[1299,626],[1299,418],[1446,414],[1568,376],[1565,337],[1472,337],[1372,337],[1215,337],[1102,337]];
+    const forward=[[830,737],[990,720],[966,687],[966,639],[1301,589],[1301,393],[1448,389],[1568,353],[1566,318],[1472,318],[1372,318],[1215,318],[1102,318]];
     const path=trip.dir.from==="Lamovská"?forward.slice().reverse():forward;
     const a=path[index],b=path[Math.min(index+1,path.length-1)];
     mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
@@ -237,22 +237,22 @@ function renderMap(active) {
     {name:"Laciná",x:1080,y:525,lines:["63"]},
     {name:"Okružní",x:1078,y:611,lines:["63"]},
     {name:"OC Euronea",x:830,y:607,lines:["63"]},
-    {name:"Kolombus",x:830,y:784,lines:["74"]},
-    {name:"ZŠ Ana",x:964,y:680,lines:["74"]},
-    {name:"Černínská",x:1299,y:626,lines:["74"]},
-    {name:"Bazén",x:1299,y:418,lines:["74"]},
-    {name:"Sídliště Lamovská",x:1446,y:414,lines:["74"]},
-    {name:"Školní",x:1568,y:376,lines:["74"]},
-    {name:"VŠ umění",x:1565,y:337,lines:["74"]},
-    {name:"Mlýnská",x:1472,y:337,lines:["74"]},
-    {name:"Lamovské náměstí",x:1372,y:337,lines:["74"]},
-    {name:"K náměstí",x:1215,y:337,lines:["74"]}
+    {name:"Kolombus",x:830,y:737,lines:["74"]},
+    {name:"ZŠ Ana",x:966,y:639,lines:["74"]},
+    {name:"Černínská",x:1301,y:589,lines:["74"]},
+    {name:"Bazén",x:1301,y:393,lines:["74"]},
+    {name:"Sídliště Lamovská",x:1448,y:389,lines:["74"]},
+    {name:"Školní",x:1568,y:353,lines:["74"]},
+    {name:"VŠ umění",x:1566,y:318,lines:["74"]},
+    {name:"Mlýnská",x:1472,y:318,lines:["74"]},
+    {name:"Lamovské náměstí",x:1372,y:318,lines:["74"]},
+    {name:"K náměstí",x:1215,y:318,lines:["74"]}
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
     "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
-    "74":"M830 784 L990 767 L964 727 L964 680 L1299 626 L1299 418 L1446 414 L1568 376 L1565 337 L1472 337 L1372 337 L1215 337 L1102 337"
+    "74":"M830 737 L990 720 L966 687 L966 639 L1301 589 L1301 393 L1448 389 L1568 353 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318"
   };
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
@@ -278,7 +278,7 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,784],"ZŠ Ana":[964,680],"Černínská":[1299,626],"Bazén":[1299,418],"Sídliště Lamovská":[1446,414],"Školní":[1568,376],"VŠ umění":[1565,337],"Mlýnská":[1472,337],"Lamovské náměstí":[1372,337],"K náměstí":[1215,337],"Lamovská":[1102,337]};
+  const points={"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1448,389],"Školní":[1568,353],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,337]};
   const a=points[vehicle.position.stop]||points[vehicle.dir.from],b=points[vehicle.position.next]||a;
   const x=a[0]+(b[0]-a[0])*vehicle.position.progress,y=a[1]+(b[1]-a[1])*vehicle.position.progress;
   panel.style.left=(x/2048*100)+"%";panel.style.top=(y/1245*100)+"%";panel.style.right="auto";panel.style.bottom="auto";
