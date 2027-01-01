@@ -120,6 +120,164 @@
         ]
       }
     },
+    "23": {
+      "intervals": {
+        "peak": 15,
+        "offPeak": 15,
+        "weekend": 20
+      },
+      "directions": [
+        {
+          "from": "Lázně",
+          "to": "Avion",
+          "firstDeparture": "08:07",
+          "stops": [
+            [
+              "Lázně",
+              0
+            ],
+            [
+              "Sminov, smyčka",
+              1
+            ],
+            [
+              "Arturova",
+              3
+            ],
+            [
+              "Nové nádraží",
+              4
+            ],
+            [
+              "U nádraží",
+              5
+            ],
+            [
+              "Kolombus",
+              6
+            ],
+            [
+              "Centrum",
+              7
+            ],
+            [
+              "Okružní",
+              8
+            ],
+            [
+              "Na mostě",
+              9
+            ],
+            [
+              "Laciná",
+              10
+            ],
+            [
+              "Kašparova",
+              11
+            ],
+            [
+              "Lamovská",
+              12
+            ],
+            [
+              "K náměstí",
+              13
+            ],
+            [
+              "Halasova",
+              15
+            ],
+            [
+              "Food-court",
+              19
+            ],
+            [
+              "Avion",
+              20
+            ]
+          ]
+        },
+        {
+          "from": "Avion",
+          "to": "Lázně",
+          "firstDeparture": "08:17",
+          "stops": [
+            [
+              "Avion",
+              0
+            ],
+            [
+              "Food-court",
+              1
+            ],
+            [
+              "Halasova",
+              5
+            ],
+            [
+              "K náměstí",
+              7
+            ],
+            [
+              "Lamovská",
+              8
+            ],
+            [
+              "Kašparova",
+              9
+            ],
+            [
+              "Laciná",
+              10
+            ],
+            [
+              "Na mostě",
+              11
+            ],
+            [
+              "Okružní",
+              12
+            ],
+            [
+              "Centrum",
+              13
+            ],
+            [
+              "Kolombus",
+              14
+            ],
+            [
+              "U nádraží",
+              15
+            ],
+            [
+              "Nové nádraží",
+              16
+            ],
+            [
+              "Arturova",
+              17
+            ],
+            [
+              "Sminov, smyčka",
+              19
+            ],
+            [
+              "Lázně",
+              20
+            ]
+          ]
+        }
+      ],
+      "vehicle": {
+        "type": "Neznámý typ",
+        "fleetNumbers": [
+          2301,
+          2302
+        ]
+      }
+    },
     "63": {
       "intervals": {
         "peak": 25,
