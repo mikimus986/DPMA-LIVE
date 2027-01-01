@@ -45,49 +45,25 @@ function buildDepartures() {
     result.push(trip);t+=interval;
    }
   });
-  const trips=result.filter(x=>x.line===line).sort((a,b)=>a.time-b.time||a.dir.id.localeCompare(b.dir.id));
-  const fleet=[];
-  const singleDirection=dirs.length===1;
-  let singleDirectionTripIndex=0;
-  if(singleDirection){
-   // A one-way line still needs two real, stable courses. Alternate them so
-   // each vehicle has a full headway cycle to complete its run before reuse.
-   for(let i=0;i<2;i++)fleet.push({
-    id:line+"-"+String(i+1).padStart(2,"0"),
-    terminal:dirs[0].from,
-    availableAt:0
-   });
-  }
+  // Keep every published departure fixed. Weekdays use two buses,
+  // alternating by trip number in each direction; weekends use one bus
+  // alternating between the two directions, as specified in the timetable.
+  const trips=result.filter(x=>x.line===line);
+  const vehicleCount=weekend?1:2;
+  const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
+  const directionCounters=new Map();
   trips.forEach(trip=>{
-   const terminal=trip.dir.from;
-   let v;
-   if(singleDirection){
-    v=fleet[singleDirectionTripIndex%2];
-    singleDirectionTripIndex++;
-   }else{
-    // For two-way lines, each vehicle returns to the opposite terminal.
-    v=fleet.filter(x=>x.terminal===terminal).sort((a,b)=>a.availableAt-b.availableAt)[0];
-    if(!v&&fleet.length<2){
-     v={id:line+"-"+String(fleet.length+1).padStart(2,"0"),terminal,availableAt:0};
-     fleet.push(v);
-    }
-   }
-   if(!v)throw new Error("Nelze přiřadit vozidlo na lince "+line);
+   const directionIndex=directionCounters.get(trip.dir.id)||0;
+   directionCounters.set(trip.dir.id,directionIndex+1);
+   const v=fleet[weekend?0:directionIndex%2];
    trip.scheduledTime=trip.time;
-   // Keep the published timetable intact; only delay a trip when its assigned
-   // vehicle has not yet returned to the departure terminal.
-   trip.time=Math.max(trip.time,v.availableAt);
-   trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
    trip.vehicleId=v.id;
-   const lastIndex=trip.dir.stops.length-1;
-   const finalDelay=delayAtStop(trip,lastIndex,trip.arrival+30);
-   v.terminal=trip.dir.to;
-   v.availableAt=trip.arrival+finalDelay;
+   trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=dailyNumbers[line]||[];
   fleet.forEach((v,i)=>{
-   v.fleetNumber=numbers[i]??(line==="22"?2718+i-numbers.length:2601+i);
+   v.fleetNumber=numbers[i]??(line==="22"?2701+i:2601+i);
    v.type=cfg.type;
   });
   trips.forEach(trip=>{
