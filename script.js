@@ -98,7 +98,10 @@ function buildTripTimeline(trip) {
   let delay=0;
   for(let i=1;i<stops.length;i++){
     const scheduled=trip.time+stops[i][1];
-    if(i===1) delay=delayForTrip(trip);
+    // The vehicle leaves the first stop on time and cannot gain delay
+    // before completing the second stop.
+    if(i<2) delay=0;
+    else if(i===2) delay=delayForTrip(trip);
     else {
       const seed=stableHash(dateSeed()+"|"+trip.line+"|"+trip.dir.id+"|"+trip.time+"|change|"+i);
       const change=[-1,0,1][seed%3];
