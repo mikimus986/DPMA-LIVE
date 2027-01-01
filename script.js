@@ -107,7 +107,9 @@ function buildTripTimeline(trip) {
       const change=[-1,0,1][seed%3];
       delay=Math.max(0,Math.min(10,delay+change));
     }
-    const actual=Math.max(actualTimes[i-1]+1,scheduled+delay);
+    // Apply the updated delay directly: a vehicle can recover one minute
+    // and return to its scheduled time at the next stop.
+    const actual=scheduled+delay;
     delay=Math.max(0,Math.min(10,actual-scheduled));
     actualTimes.push(actual);
     delays.push(delay);
