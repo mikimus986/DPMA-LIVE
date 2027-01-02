@@ -10,7 +10,7 @@
       ],
       [
         "13:00",
-        "17:00"
+        "18:00"
       ]
     ]
   },
@@ -25,7 +25,7 @@
         {
           "from": "Pánská",
           "to": "Sminov, sídliště",
-          "firstDeparture": "08:00",
+          "firstDeparture": "08:03",
           "stops": [
             [
               "Pánská",
@@ -84,7 +84,7 @@
         {
           "from": "Sminov, sídliště",
           "to": "Pánská",
-          "firstDeparture": "08:15",
+          "firstDeparture": "08:23",
           "stops": [
             [
               "Sminov, sídliště",
@@ -140,7 +140,28 @@
             ]
           ]
         }
-      ]
+      ],
+      "vehicle": {
+        "type": "Škoda 45T",
+        "fleetNumbers": [
+          1501,
+          1502,
+          1503,
+          1504,
+          1505,
+          1506,
+          1507,
+          1508,
+          1509,
+          1510,
+          1511,
+          1512,
+          1513,
+          1514,
+          1515,
+          1516
+        ]
+      }
     },
     "22": {
       "intervals": {
