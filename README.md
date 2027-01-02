@@ -2,15 +2,25 @@
 
 Živý informační systém fiktivní městské dopravy v Aně.
 
-- Automatický provoz podle jízdních řádů linek 22 a 63.
-- Časová synchronizace s časovou zónou Europe/Prague.
-- Simulované polohy vozidel a přehled nejbližších odjezdů.
-- Responzivní rozhraní pro mobil i počítač.
+## Linky
+- **17** – tmavě zelená; Škoda 45T, evidenční čísla 1501–1516.
+- **22** – zelená.
+- **23** – světle hnědá.
+- **63** – oranžová.
+- **74** – tmavě hnědá.
+
+## Funkce
+- Simulovaný provoz podle jízdních řádů uložených v `timetable.json`.
+- Zobrazení tras, zastávek a pohybu vozidel na mapě.
+- Přehled odjezdů a vozidel včetně čísel kurzů.
+- Časová synchronizace s časovou zónou `Europe/Prague`.
+- Responzivní rozhraní pro mobilní telefony i počítače.
 
 ## Provoz
-Denně od 08:00, poslední odjezdy nejpozději ve 20:30. V pracovní dny špička 08:00–09:00 a 13:00–17:00. Ostatní pracovní doba a víkendy mají intervaly definované v `timetable.json`.
+Provozní doba a intervaly jednotlivých linek jsou definovány v `timetable.json`. U linky 17 platí pracovní interval 5 minut ve špičce, 7 minut mimo špičku a víkendový interval 10 minut. Jízdní řád linky 17 počítá s minimálně pětiminutovým pobytem vozidla na obou konečných.
+
+## Mapa
+Mapový podklad a trasy linek jsou vykreslovány v aplikaci. Trasy vozidel se řídí definovanými body a jízdními dobami v aplikaci.
 
 ## Poznámka
-Zobrazené polohy jsou vypočítané z jízdních řádů, nejde o skutečná GPS data.
-
-Původní zvukové soubory SADS zůstávají v adresáři `sounds/`.
+Zobrazené polohy jsou simulované a vypočítané z jízdních řádů; nejde o skutečná GPS data.
