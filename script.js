@@ -371,7 +371,7 @@ function render() {
 function showView(name) {
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
   document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));
-  $("pageTitle").textContent={live:"Živý provoz",departures:"Odjezdy",vehicles:"Vozidla"}[name]||"DPMA LIVE";
+  $("pageTitle").textContent={live:"Živý provoz",departures:"Odjezdy",vehicles:"Vozidla",search:"Vyhledávání"}[name]||"DPMA LIVE";
 }
 async function initialize() {
   const response=await fetch("timetable.json");
@@ -394,7 +394,66 @@ async function initialize() {
   populateStopFilter();
   render();
 }
+
+function searchVehicle(query) {
+  const value=query.trim().toLocaleLowerCase("cs-CZ");
+  const host=$("vehicleSearchResult");
+  if(!value){host.innerHTML='<div class="empty-state">Zadej evidenční číslo, kurz nebo typ vozidla.</div>';return;}
+  const vehicles=new Map();
+  departures.forEach(trip=>{
+    if(!vehicles.has(trip.vehicleId))vehicles.set(trip.vehicleId,{vehicleId:trip.vehicleId,fleetNumber:trip.fleetNumber,type:trip.vehicleType,line:trip.line});
+  });
+  const matches=[...vehicles.values()].filter(v=>
+    String(v.fleetNumber).toLocaleLowerCase("cs-CZ").includes(value)||
+    v.vehicleId.toLocaleLowerCase("cs-CZ").includes(value)||
+    v.type.toLocaleLowerCase("cs-CZ").includes(value)
+  ).sort((a,b)=>String(a.fleetNumber).localeCompare(String(b.fleetNumber),undefined,{numeric:true}));
+  if(!matches.length){host.innerHTML='<div class="empty-state">Žádné vozidlo odpovídající hledání nebylo nalezeno.</div>';return;}
+  const now=pragueMinutes(),active=activeTrips(now);
+  const results=matches.map(v=>{
+    const running=active.find(t=>t.vehicleId===v.vehicleId);
+    if(running)return {vehicle:v,status:"running",trip:running};
+    const vehicleTrips=departures.filter(t=>t.vehicleId===v.vehicleId);
+    let terminal=null;
+    vehicleTrips.forEach(trip=>{
+      const timeline=buildTripTimeline(trip),end=timeline.actualTimes[timeline.actualTimes.length-1];
+      if(now>=end&&now<=end+5&&(!terminal||end>terminal.end))terminal={trip,end};
+    });
+    if(terminal){
+      const trip=terminal.trip,last=trip.dir.stops[trip.dir.stops.length-1][0];
+      return {vehicle:v,status:"terminal",stop:last,trip};
+    }
+    return {vehicle:v,status:"off"};
+  });
+  host.innerHTML=results.map(result=>{
+    const v=result.vehicle;
+    const state=result.status==="running"?
+      '<span class="search-status running">V PROVOZU</span>':
+      result.status==="terminal"?
+      '<span class="search-status terminal">NA KONEČNÉ · '+result.stop+'</span>':
+      '<span class="search-status off">Vůz v provozu není</span>';
+    const action=result.status==="running"?
+      '<button type="button" class="primary-button search-map-button" data-search-vehicle="'+v.vehicleId+'">Ukázat na mapě</button>':"";
+    const detail=result.status==="running"?
+      '<small>Linka '+result.trip.line+' · '+result.trip.position.stop+' → '+result.trip.dir.to+'</small>':
+      result.status==="terminal"?
+      '<small>Linka '+result.trip.line+' · konečná '+result.stop+'</small>':
+      '<small>Linka '+v.line+'</small>';
+    return '<article class="search-vehicle-card"><div class="search-vehicle-main"><div><b>'+v.fleetNumber+'</b><span class="vehicle-code">'+v.vehicleId+'</span></div><strong>'+v.type+'</strong>'+detail+'</div><div class="search-vehicle-actions">'+state+action+'</div></article>';
+  }).join("");
+  host.querySelectorAll("[data-search-vehicle]").forEach(button=>button.addEventListener("click",()=>{
+    const vehicleId=button.dataset.searchVehicle,now=pragueMinutes(),active=activeTrips(now);
+    if(!active.some(v=>v.vehicleId===vehicleId))return;
+    selectedVehicleId=vehicleId;
+    const vehicle=active.find(v=>v.vehicleId===vehicleId);
+    selectedLine=vehicle.line;selectedStop=null;
+    showView("live");
+    renderMap(active);renderVehicleDetail(active);updateMapLineButtons();
+  }));
+}
+
 document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$("vehicleSearchForm")?.addEventListener("submit",event=>{event.preventDefault();searchVehicle($("vehicleSearchInput").value);});
 $("mapStops").addEventListener("click",event=>{
   if(suppressMapClick){suppressMapClick=false;return;}
   const vehicle=event.target.closest("[data-vehicle-id]");
