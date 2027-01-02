@@ -337,3 +337,12 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .map-line-toggle.line-17.active{background:#e2eee4!important;border-color:var(--line-17)!important;color:var(--line-17)!important}
 .line-badge.dark-green,.table-route.dark-green,.vehicle-symbol.dark-green{background:#e2eee4!important;color:var(--line-17)!important;border-color:var(--line-17)}
 .map-stop-icon.on-selected-route{border-color:var(--line-17)!important;color:var(--line-17)!important}
+
+
+/* Zvýraznění zastávek vybrané linky: výrazný bílý kruh kolem každé zastávky. */
+.map-stop-icon.on-selected-route{
+  outline:none!important;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px #252525aa,0 1px 5px #0007!important;
+  border-color:#fff!important;
+  border-radius:50%!important;
+}
