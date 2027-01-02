@@ -358,3 +358,27 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .map-stop-icon.on-selected-route:not(.selected) svg{
   stroke:#fff!important;
 }
+
+
+/* Vyhledávání vozidel */
+.vehicle-search-panel{padding:22px}
+.vehicle-search-form{display:flex;align-items:end;gap:12px;max-width:760px}
+.vehicle-search-input{flex:1;min-width:0}
+.vehicle-search-input input{width:100%;min-height:44px;padding:10px 13px;border:1px solid #d9dce2;border-radius:8px;background:#fff;color:#25262b;font:500 14px "DM Sans",sans-serif;outline:none}
+.vehicle-search-input input:focus{border-color:#a51f2b;box-shadow:0 0 0 3px #a51f2b18}
+.primary-button{min-height:44px;border:0;border-radius:8px;padding:0 18px;background:#941b28;color:#fff;font:700 13px "DM Sans",sans-serif;cursor:pointer}
+.primary-button:hover{background:#76131e}
+.vehicle-search-result{display:grid;gap:10px;margin-top:18px}
+.search-vehicle-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 16px;border:1px solid #e6e7eb;border-radius:10px;background:#fff}
+.search-vehicle-main{display:grid;gap:5px;min-width:0}
+.search-vehicle-main>div{display:flex;align-items:center;gap:9px}
+.search-vehicle-main>div>b{font:800 20px Manrope;color:#24252a}
+.search-vehicle-main>strong{font-size:14px}
+.search-vehicle-main>small{font-size:12px;color:#777b84}
+.search-vehicle-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.search-status{font-size:10px;font-weight:800;letter-spacing:.04em}
+.search-status.running{color:#16834a}
+.search-status.terminal{color:#a46b16}
+.search-status.off{color:#a51f2b}
+.search-map-button{min-height:38px}
+@media(max-width:600px){.vehicle-search-form{align-items:stretch;flex-direction:column}.search-vehicle-card{align-items:flex-start;flex-direction:column}.search-vehicle-actions{justify-content:flex-start}.vehicle-search-panel{padding:15px}}
