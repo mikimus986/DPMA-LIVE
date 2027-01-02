@@ -382,3 +382,19 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .search-status.off{color:#a51f2b}
 .search-map-button{min-height:38px}
 @media(max-width:600px){.vehicle-search-form{align-items:stretch;flex-direction:column}.search-vehicle-card{align-items:flex-start;flex-direction:column}.search-vehicle-actions{justify-content:flex-start}.vehicle-search-panel{padding:15px}}
+
+
+/* Mobile-only rendering layers: static map elements stay mounted while
+   vehicle markers update independently. Desktop styling is unchanged. */
+@media(max-width:700px){
+  .map-stops .map-static-layer,
+  .map-stops .map-vehicle-layer{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+  }
+  .map-stops .map-static-layer{z-index:2}
+  .map-stops .map-vehicle-layer{z-index:5;pointer-events:none}
+  .map-stops .map-vehicle-layer .map-vehicle{pointer-events:auto}
+}
