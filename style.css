@@ -315,3 +315,14 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .vehicle-symbol.dark-green{background:#e5f2e5;color:#176b20}
 .popup-line.line-17{background:#187a20;color:#fff}
 .legend-dot.dark-green{background:#187a20}
+
+
+/* Linka 17 – tmavě zelená, včetně ovládání zobrazení trasy. */
+.map-line-toggle.line-17 .legend-line{background:#187a20}
+.map-line-toggle.line-17.active{background:#e5f2e5;border-color:#187a20;color:#176b20}
+.map-route-path.route-17{stroke:#187a20;stroke-width:7;opacity:1}
+.map-vehicle.line-17{background:#187a20;color:#fff}
+.line-badge.dark-green,.table-route.dark-green{background:#e5f2e5;color:#176b20}
+.vehicle-symbol.dark-green{background:#e5f2e5;color:#176b20}
+.popup-line.line-17{background:#187a20;color:#fff}
+.legend-dot.dark-green{background:#187a20}
