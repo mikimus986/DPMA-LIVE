@@ -307,3 +307,11 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .map-route-path.route-23{stroke:#c58a5a;stroke-width:7;opacity:1}
 .map-vehicle.line-23{background:#c58a5a;color:#fff}
 .legend-dot.light-brown{background:#c58a5a}
+
+/* Linka 17 – tmavě zelená. */
+.map-route-path.route-17{stroke:#187a20;stroke-width:7}
+.map-vehicle.line-17{background:#187a20;color:#fff}
+.line-badge.dark-green,.table-route.dark-green{background:#e5f2e5;color:#176b20}
+.vehicle-symbol.dark-green{background:#e5f2e5;color:#176b20}
+.popup-line.line-17{background:#187a20;color:#fff}
+.legend-dot.dark-green{background:#187a20}
