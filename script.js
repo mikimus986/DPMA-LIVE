@@ -412,7 +412,14 @@ function searchVehicle(query) {
   const now=pragueMinutes(),active=activeTrips(now);
   const results=matches.map(v=>{
     const running=active.find(t=>t.vehicleId===v.vehicleId);
-    if(running)return {vehicle:v,status:"running",trip:running};
+    if(running){
+      const lastIndex=running.dir.stops.length-1;
+      if(running.position.atStop&&(running.position.index===0||running.position.index===lastIndex)){
+        const stop=running.position.index===0?running.dir.from:running.dir.to;
+        return {vehicle:v,status:"terminal",stop,trip:running};
+      }
+      return {vehicle:v,status:"running",trip:running};
+    }
     const vehicleTrips=departures.filter(t=>t.vehicleId===v.vehicleId);
     let terminal=null;
     vehicleTrips.forEach(trip=>{
