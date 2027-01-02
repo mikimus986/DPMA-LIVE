@@ -47,30 +47,21 @@ function buildDepartures() {
     result.push(trip);t+=interval;
    }
   });
-  // Keep every published departure fixed. Weekdays use two buses,
-  // alternating by trip number in each direction; weekends use one bus
-  // alternating between the two directions, as specified in the timetable.
+  // Courses belong to vehicles, not to directions. Assign every departure
+  // from both directions to the same fleet, respecting a five-minute
+  // terminal turnaround before a vehicle can start its next trip.
   const trips=result.filter(x=>x.line===line);
   const vehicleCount=line==="17"?16:(line==="23"?(weekend?3:4):(line==="74"?2:(weekend?1:2)));
   const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
-  const directionCounters=new Map();
-  let line23TripIndex=0;
-  const line17AvailableAt=Array(vehicleCount).fill(-Infinity);
-  [...trips].sort((a,b)=>a.time-b.time).forEach(trip=>{
-   const directionIndex=directionCounters.get(trip.dir.id)||0;
-   directionCounters.set(trip.dir.id,directionIndex+1);
-   let v;
-   if(line==="17"){
-    let vehicleIndex=line17AvailableAt.findIndex(freeAt=>freeAt<=trip.time);
-    if(vehicleIndex<0)vehicleIndex=line17AvailableAt.indexOf(Math.min(...line17AvailableAt));
-    v=fleet[vehicleIndex];
-    line17AvailableAt[vehicleIndex]=trip.time+trip.dir.stops[trip.dir.stops.length-1][1]+5;
-   }else{
-    v=line==="23"?fleet[line23TripIndex++%vehicleCount]:fleet[weekend&&line!=="74"?0:directionIndex%2];
-   }
+  const availableAt=Array(vehicleCount).fill(-Infinity);
+  [...trips].sort((a,b)=>a.time-b.time||a.dir.id.localeCompare(b.dir.id)).forEach(trip=>{
+   let vehicleIndex=availableAt.findIndex(freeAt=>freeAt<=trip.time);
+   if(vehicleIndex<0)vehicleIndex=availableAt.indexOf(Math.min(...availableAt));
+   const v=fleet[vehicleIndex];
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
+   availableAt[vehicleIndex]=trip.arrival+5;
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=dailyNumbers[line]||[];
