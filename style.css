@@ -346,3 +346,15 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
   border-color:#fff!important;
   border-radius:50%!important;
 }
+
+
+/* Při zvýraznění linky zůstává symbol zastávky i jeho okraj bílý. */
+.map-stop-icon.on-selected-route:not(.selected){
+  color:#fff!important;
+  border:2px solid #fff!important;
+  background:#c92535!important;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px #252525aa,0 1px 5px #0007!important;
+}
+.map-stop-icon.on-selected-route:not(.selected) svg{
+  stroke:#fff!important;
+}
