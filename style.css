@@ -326,3 +326,14 @@ body:has(#view-live.active) .schematic{touch-action:none!important;overscroll-be
 .vehicle-symbol.dark-green{background:#e5f2e5;color:#176b20}
 .popup-line.line-17{background:#187a20;color:#fff}
 .legend-dot.dark-green{background:#187a20}
+
+
+/* Jednotná tmavě zelená identita linky 17 ve všech částech aplikace. */
+:root{--line-17:#145b20;}
+.map-route-path.route-17{stroke:var(--line-17)!important;stroke-width:7;opacity:1}
+.map-vehicle.line-17{background:var(--line-17)!important;color:#fff!important}
+.popup-line.line-17{background:var(--line-17)!important;color:#fff!important}
+.map-line-toggle.line-17 .legend-line,.legend-dot.dark-green{background:var(--line-17)!important}
+.map-line-toggle.line-17.active{background:#e2eee4!important;border-color:var(--line-17)!important;color:var(--line-17)!important}
+.line-badge.dark-green,.table-route.dark-green,.vehicle-symbol.dark-green{background:#e2eee4!important;color:var(--line-17)!important;border-color:var(--line-17)}
+.map-stop-icon.on-selected-route{border-color:var(--line-17)!important;color:var(--line-17)!important}
