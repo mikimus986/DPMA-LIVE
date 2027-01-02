@@ -376,7 +376,7 @@ document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=
 $("mapStops").addEventListener("click",event=>{
   if(suppressMapClick){suppressMapClick=false;return;}
   const vehicle=event.target.closest("[data-vehicle-id]");
-  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-74")?"74":vehicle.classList.contains("line-63")?"63":vehicle.classList.contains("line-74")?"74":"23";selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
+  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-22")?"22":vehicle.classList.contains("line-23")?"23":vehicle.classList.contains("line-63")?"63":vehicle.classList.contains("line-74")?"74":null;selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
   const stop=event.target.closest("[data-stop]");
   if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
   if(event.target.closest(".map-stop-popup"))return;
