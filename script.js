@@ -27,6 +27,7 @@ function buildDepartures() {
  // but remain fixed for each assigned vehicle throughout that day.
  const seed=dateSeed();
  const dailyNumbers={
+  "17":Array.from({length:16},(_,i)=>1501+i),
   "22":seededShuffle(Array.from({length:17},(_,i)=>2701+i),seed^0x22a11),
   "63":[],
   "74":[],
@@ -50,15 +51,23 @@ function buildDepartures() {
   // alternating by trip number in each direction; weekends use one bus
   // alternating between the two directions, as specified in the timetable.
   const trips=result.filter(x=>x.line===line);
-  const vehicleCount=line==="23"?(weekend?3:4):(line==="74"?2:(weekend?1:2));
+  const vehicleCount=line==="17"?16:(line==="23"?(weekend?3:4):(line==="74"?2:(weekend?1:2)));
   const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
   const directionCounters=new Map();
   let line23TripIndex=0;
-  trips.forEach(trip=>{
+  const line17AvailableAt=Array(vehicleCount).fill(-Infinity);
+  [...trips].sort((a,b)=>a.time-b.time).forEach(trip=>{
    const directionIndex=directionCounters.get(trip.dir.id)||0;
    directionCounters.set(trip.dir.id,directionIndex+1);
-   // All line 23 courses are shared across both directions.
-   const v=line==="23"?fleet[line23TripIndex++%vehicleCount]:fleet[weekend&&line!=="74"?0:directionIndex%2];
+   let v;
+   if(line==="17"){
+    let vehicleIndex=line17AvailableAt.findIndex(freeAt=>freeAt<=trip.time);
+    if(vehicleIndex<0)vehicleIndex=line17AvailableAt.indexOf(Math.min(...line17AvailableAt));
+    v=fleet[vehicleIndex];
+    line17AvailableAt[vehicleIndex]=trip.time+trip.dir.stops[trip.dir.stops.length-1][1]+5;
+   }else{
+    v=line==="23"?fleet[line23TripIndex++%vehicleCount]:fleet[weekend&&line!=="74"?0:directionIndex%2];
+   }
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
@@ -67,7 +76,7 @@ function buildDepartures() {
   const numbers=dailyNumbers[line]||[];
   fleet.forEach((v,i)=>{
    v.fleetNumber=line==="23"&&weekend&&i===2?numbers[3]:(numbers[i]??(line==="22"?2701+i:2601+i));
-   v.type=line==="23"?(weekend?(i===2?"Solaris Urbino Electric 12":"SOR NS 12"):(i===3?"Solaris Urbino Electric 12":"SOR NS 12")):cfg.type;
+   v.type=line==="17"?"Škoda 45T":line==="23"?(weekend?(i===2?"Solaris Urbino Electric 12":"SOR NS 12"):(i===3?"Solaris Urbino Electric 12":"SOR NS 12")):cfg.type;
   });
   trips.forEach(trip=>{
    const v=fleet.find(x=>x.id===trip.vehicleId);
@@ -138,9 +147,9 @@ function getTripPosition(trip,now) {
     const forward=[
       [[1102,319],[998,319]],
       [[998,319],[912,319],[947,363],[1012,363]],
-      [[1012,363],[1076,363],[1076,438],[1077,436]],
-      [[1077,436],[1080,525]],
-      [[1080,525],[1078,611]],
+      [[1012,363],[1060,363],[1093,432]],
+      [[1093,432],[1095,527]],
+      [[1095,527],[1078,611]],
       [[1078,611],[966,640],[967,710]],
       [[967,710],[967,660],[889,600],[867,607],[830,607]]
     ];
@@ -164,8 +173,15 @@ function getTripPosition(trip,now) {
     mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   }
+  else if(trip.line==="17"){
+    const forward=[[369,155],[708,318],[998,318],[1102,318],[1093,432],[1095,527],[1210,700],[1240,780],[1450,780],[1590,690],[1650,550],[1651,318],[1770,315]];
+    const path=trip.dir.from==="Sminov, sídliště"?forward.slice().reverse():forward;
+    const a=path[index],b=path[Math.min(index+1,path.length-1)];
+    mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
+    mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+  }
   else if(trip.line==="23"){
-    const forward=[[747,1090],[731,971],[816,884],[816,777],[715,750],[830,737],[967,710],[1078,611],[1112,578],[1080,525],[1077,436],[1102,319],[1215,318],[1241,268],[1164,150],[1151,203]];
+    const forward=[[747,1090],[731,971],[816,884],[816,777],[715,750],[830,737],[967,710],[1078,611],[1112,578],[1095,527],[1093,432],[1102,319],[1215,318],[1241,268],[1164,150],[1151,203]];
     const path=trip.dir.from==="Avion"?forward.slice().reverse():forward;
     const a=path[index],b=path[Math.min(index+1,path.length-1)];
     mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
@@ -226,11 +242,11 @@ function renderCompact(next,now) {
  const host=$("compactDepartures");
  if(!host)return;
  if(!next.length){host.innerHTML='<div class="empty-state">Dnes už nejsou naplánované žádné odjezdy.</div>';return;}
- host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="22"?"green":d.line==="63"?"orange":d.line==="74"?"brown":"light-brown")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
+ host.innerHTML=next.map(d=>'<div class="departure-item"><span class="dep-time">'+clockText(d.time)+'</span><span class="line-badge '+(d.line==="17"?"dark-green":d.line==="22"?"green":d.line==="63"?"orange":d.line==="74"?"brown":"light-brown")+'">'+d.line+'</span><span class="dep-destination"><b>'+d.stop+' → '+d.dir.to+'</b><small>'+d.type+' · <b class="fleet-inline">'+d.vehicle+'</b> <span class="vehicle-code">'+d.vehicleId+'</span></small></span></div>').join("");
 }
 function renderVehicles(active) {
   const sorted=[...active].sort((a,b)=>Number(a.line)-Number(b.line)||String(a.vehicleId).localeCompare(String(b.vehicleId),undefined,{numeric:true}));
-  const html=sorted.length?sorted.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="22"?"green":v.line==="63"?"orange":v.line==="74"?"brown":"light-brown")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
+  const html=sorted.length?sorted.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="17"?"dark-green":v.line==="17"?"dark-green":v.line==="22"?"green":v.line==="63"?"orange":v.line==="74"?"brown":"light-brown")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
   if($("vehicleGrid"))$("vehicleGrid").innerHTML=html;
   if($("fullVehicleGrid"))$("fullVehicleGrid").innerHTML=html;
   if($("vehicleUpdated"))$("vehicleUpdated").textContent="Aktualizováno "+($("clock")?.textContent||"");
@@ -239,6 +255,10 @@ function renderMap(active) {
   const host=$("mapStops");
   const points=[
     {name:"Centrum",x:967,y:710,lines:["22","63","74","23"]},
+    {name:"Pánská",x:369,y:155,lines:["17"]},
+    {name:"Malířka",x:708,y:318,lines:["17"]},
+    {name:"Dinocesta Ana",x:1651,y:318,lines:["17"]},
+    {name:"Sminov, sídliště",x:1770,y:315,lines:["17"]},
     {name:"Hlavní nádraží",x:1029,y:772,lines:["22"]},
     {name:"Nové dvory",x:1209,y:784,lines:["22"]},
     {name:"Lesní",x:1431,y:784,lines:["22"]},
@@ -249,8 +269,8 @@ function renderMap(active) {
     {name:"Lamovská",x:1102,y:319,lines:["63","74","23"]},
     {name:"Nové Mlýny",x:998,y:319,lines:["63"]},
     {name:"Novoměstská",x:1012,y:363,lines:["63"]},
-    {name:"Kašparova",x:1077,y:436,lines:["63","23"]},
-    {name:"Laciná",x:1080,y:525,lines:["63","23"]},
+    {name:"Kašparova",x:1093,y:432,lines:["17","63","23"]},
+    {name:"Laciná",x:1095,y:527,lines:["17","63","23"]},
     {name:"Okružní",x:1078,y:611,lines:["63","74","23"]},
     {name:"OC Euronea",x:830,y:607,lines:["63"]},
     {name:"Kolombus",x:830,y:737,lines:["74","23"]},
@@ -275,10 +295,11 @@ function renderMap(active) {
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
+    "17":"M369 155 L555 318 L998 318 L1102 318 L1093 432 L1095 527 L1115 640 L1210 700 L1240 780 L1450 780 L1590 690 L1650 550 L1651 318 L1770 315",
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
-    "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
+    "63":"M1102 319 L998 319 L912 319 L947 363 L1012 363 L1060 363 L1093 432 L1095 527 L1078 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
     "74":"M830 737 L967 710 L1078 611 L1301 589 L1301 490 L1301 393 L1392 391 L1536 363 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318",
-    "23":"M747 1090 L706 1090 L706 971 L731 971 L805 964 L816 915 L816 884 L816 777 L715 750 L830 737 L967 710 L1078 611 L1112 578 L1080 525 L1077 436 L1102 319 L1215 318 L1241 268 L1164 150 L1151 203"
+    "23":"M747 1090 L706 1090 L706 971 L731 971 L805 964 L816 915 L816 884 L816 777 L715 750 L830 737 L967 710 L1078 611 L1112 578 L1095 527 L1093 432 L1102 319 L1215 318 L1241 268 L1164 150 L1151 203"
   };
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
@@ -304,7 +325,7 @@ function renderVehicleDetail(active) {
   const vehicle=active.find(v=>v.vehicleId===selectedVehicleId);
   if(!vehicle){if(panel)panel.remove();return;}
   if(!panel){panel=document.createElement("section");panel.id="vehicleDetail";panel.className="vehicle-detail";schematic.appendChild(panel);}
-  const points={"Lázně":[747,1090],"Sminov, smyčka":[731,971],"Arturova":[816,884],"Nové nádraží":[816,777],"U nádraží":[715,750],"Na mostě":[1112,578],"Halasova":[1241,268],"Food-court":[1164,150],"Avion":[1151,203],"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1077,436],"Laciná":[1080,525],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1392,391],"Školní":[1536,363],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,319]};
+  const points={"Lázně":[747,1090],"Sminov, smyčka":[731,971],"Arturova":[816,884],"Nové nádraží":[816,777],"U nádraží":[715,750],"Na mostě":[1112,578],"Halasova":[1241,268],"Food-court":[1164,150],"Avion":[1151,203],"Centrum":[967,710],"Hlavní nádraží":[1029,772],"Nové dvory":[1209,784],"Lesní":[1431,784],"NC Ana":[1581,685],"Česká":[1648,503],"Nová Čtvrť":[1730,454],"Strnadova":[1785,393],"Lamovská":[1102,319],"Nové Mlýny":[998,319],"Novoměstská":[1012,363],"Kašparova":[1093,432],"Laciná":[1095,527],"Okružní":[1078,611],"OC Euronea":[830,607],"Kolombus":[830,737],"ZŠ Ana":[966,639],"Černínská":[1301,589],"Bazén":[1301,393],"Sídliště Lamovská":[1392,391],"Školní":[1536,363],"VŠ umění":[1566,318],"Mlýnská":[1472,318],"Lamovské náměstí":[1372,318],"K náměstí":[1215,318],"Lamovská":[1102,319]};
   const a=points[vehicle.position.stop]||points[vehicle.dir.from],b=points[vehicle.position.next]||a;
   const x=a[0]+(b[0]-a[0])*vehicle.position.progress,y=a[1]+(b[1]-a[1])*vehicle.position.progress;
   panel.style.left=(x/2048*100)+"%";panel.style.top=(y/1245*100)+"%";panel.style.right="auto";panel.style.bottom="auto";
