@@ -246,7 +246,7 @@ function renderCompact(next,now) {
 }
 function renderVehicles(active) {
   const sorted=[...active].sort((a,b)=>Number(a.line)-Number(b.line)||String(a.vehicleId).localeCompare(String(b.vehicleId),undefined,{numeric:true}));
-  const html=sorted.length?sorted.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="17"?"dark-green":v.line==="17"?"dark-green":v.line==="22"?"green":v.line==="63"?"orange":v.line==="74"?"brown":"light-brown")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
+  const html=sorted.length?sorted.map((v,i)=>'<article class="vehicle-card"><div class="vehicle-symbol '+(v.line==="17"?"dark-green":v.line==="22"?"green":v.line==="63"?"orange":v.line==="74"?"brown":"light-brown")+'">▰</div><div class="vehicle-info"><b>Linka '+v.line+' · '+v.vehicle+' <span class="vehicle-code">'+v.vehicleId+'</span></b><small>'+v.vehicleType+' · '+v.position.stop+' → '+v.dir.to+'</small></div><span class="vehicle-state">V PROVOZU</span></article>').join(""):'<div class="empty-state">V tuto chvíli není podle jízdního řádu žádné vozidlo na trase.</div>';
   if($("vehicleGrid"))$("vehicleGrid").innerHTML=html;
   if($("fullVehicleGrid"))$("fullVehicleGrid").innerHTML=html;
   if($("vehicleUpdated"))$("vehicleUpdated").textContent="Aktualizováno "+($("clock")?.textContent||"");
@@ -295,7 +295,7 @@ function renderMap(active) {
   ];
   const byName=new Map(points.map(p=>[p.name,p]));
   const routePaths={
-    "17":"M369 155 L555 318 L998 318 L1102 318 L1093 432 L1095 527 L1115 640 L1210 700 L1240 780 L1450 780 L1590 690 L1650 550 L1651 318 L1770 315",
+    "17":"M369 155 L555 318 L708 318 L998 318 L1102 318 L1093 432 L1095 527 L1112 578 L1112 622 L1210 700 L1240 780 L1450 780 L1581 685 L1648 503 L1651 318 L1770 315",
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
     "63":"M1102 319 L998 319 L912 319 L947 363 L1012 363 L1060 363 L1093 432 L1095 527 L1078 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
     "74":"M830 737 L967 710 L1078 611 L1301 589 L1301 490 L1301 393 L1392 391 L1536 363 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318",
@@ -344,7 +344,7 @@ function renderDeparturesTable(now) {
  if(!$("departureRows"))return;
  const line=$("departureFilter")?.value||"all",stop=$("stopFilter")?.value||"Centrum";
  const list=getStopDepartures(now,stop,line);
- const markup=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="22"?"green":d.line==="63"?"orange":d.line==="74"?"brown":"light-brown")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag '+(d.delay===0?'on-time':d.delay<=7?'minor':'major')+'">'+(d.delay===0?'Včas':'+'+d.delay+' min')+'</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
+ const markup=list.map(d=>'<tr><td class="table-time">'+clockText(d.time)+'</td><td><span class="table-route '+(d.line==="17"?"dark-green":d.line==="22"?"green":d.line==="63"?"orange":d.line==="74"?"brown":"light-brown")+'">'+d.line+'</span></td><td>'+d.dir.to+'</td><td>'+d.stop+'</td><td><b>'+d.vehicle+' <span class="vehicle-code">'+d.vehicleId+'</span></b></td><td><span class="status-tag '+(d.delay===0?'on-time':d.delay<=7?'minor':'major')+'">'+(d.delay===0?'Včas':'+'+d.delay+' min')+'</span></td></tr>').join("")||'<tr><td colspan="6" class="empty-state">Žádné další odjezdy pro vybranou zastávku.</td></tr>';
  // Avoid replacing identical rows every seven seconds; this prevents visible flashing.
  if(markup!==lastDeparturesMarkup){$("departureRows").innerHTML=markup;lastDeparturesMarkup=markup;}
 }
@@ -397,7 +397,7 @@ document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=
 $("mapStops").addEventListener("click",event=>{
   if(suppressMapClick){suppressMapClick=false;return;}
   const vehicle=event.target.closest("[data-vehicle-id]");
-  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-22")?"22":vehicle.classList.contains("line-23")?"23":vehicle.classList.contains("line-63")?"63":vehicle.classList.contains("line-74")?"74":null;selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
+  if(vehicle){event.stopPropagation();selectedVehicleId=vehicle.dataset.vehicleId;selectedLine=vehicle.classList.contains("line-17")?"17":vehicle.classList.contains("line-22")?"22":vehicle.classList.contains("line-23")?"23":vehicle.classList.contains("line-63")?"63":vehicle.classList.contains("line-74")?"74":null;selectedStop=null;const active=activeTrips(pragueMinutes());renderMap(active);renderVehicleDetail(active);updateMapLineButtons();return;}
   const stop=event.target.closest("[data-stop]");
   if(stop){event.stopPropagation();selectedStop=stop.dataset.stop;selectedVehicleId=null;const panel=$("vehicleDetail");if(panel)panel.remove();renderMap(activeTrips(pragueMinutes()));return;}
   if(event.target.closest(".map-stop-popup"))return;
