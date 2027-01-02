@@ -165,10 +165,38 @@ function getTripPosition(trip,now) {
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   }
   else if(trip.line==="23"){
-    const forward=[[747,1090],[731,971],[816,884],[816,777],[715,750],[830,737],[967,710],[1078,611],[1112,578],[1080,525],[1077,436],[1102,319],[1215,318],[1241,268],[1164,150],[1151,203]];
-    const path=trip.dir.from==="Avion"?forward.slice().reverse():forward;
-    const a=path[index],b=path[Math.min(index+1,path.length-1)];
-    mapX=a[0]+(b[0]-a[0])*progress;mapY=a[1]+(b[1]-a[1])*progress;
+    // Each timetable section follows the actual orange street alignment.
+    // Intermediate points prevent vehicles from cutting diagonally across blocks.
+    const forward=[
+      [[747,1090],[704,1090],[706,971],[731,971]],
+      [[731,971],[805,964],[816,915],[816,884]],
+      [[816,884],[816,777]],
+      [[816,777],[715,750]],
+      [[715,750],[630,750],[550,770],[630,790],[760,790],[830,737]],
+      [[830,737],[900,737],[967,710]],
+      [[967,710],[990,700],[970,680],[970,640],[970,610],[1078,611]],
+      [[1078,611],[1112,578]],
+      [[1112,578],[1080,525]],
+      [[1080,525],[1077,436]],
+      [[1077,436],[1077,300],[1085,260],[1102,245],[1215,245],[1235,190],[1230,130],[1170,110],[1145,165]],
+      [[1215,245],[1215,318]],
+      [[1215,318],[1241,268]],
+      [[1241,268],[1235,190],[1230,130],[1170,110],[1145,165]],
+      [[1164,150],[1151,203]]
+    ];
+    const reverse=trip.dir.from==="Avion";
+    const leg=forward[reverse?forward.length-1-index:index]||forward[forward.length-1];
+    const pointsOnLeg=reverse?leg.slice().reverse():leg;
+    const lengths=[];let total=0;
+    for(let k=1;k<pointsOnLeg.length;k++){
+      const d=Math.hypot(pointsOnLeg[k][0]-pointsOnLeg[k-1][0],pointsOnLeg[k][1]-pointsOnLeg[k-1][1]);
+      lengths.push(d);total+=d;
+    }
+    let target=total*progress,segment=0;
+    while(segment<lengths.length-1&&target>lengths[segment]){target-=lengths[segment];segment++;}
+    const a=pointsOnLeg[segment],b=pointsOnLeg[Math.min(segment+1,pointsOnLeg.length-1)];
+    const f=lengths[segment]?target/lengths[segment]:0;
+    mapX=a[0]+(b[0]-a[0])*f;mapY=a[1]+(b[1]-a[1])*f;
     mapAngle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   }
   return {stop:current[0],next:next[0],progress,mapX,mapY,mapAngle,atStop:progress===0,elapsed:now-trip.time,index,delayMinutes:timeline.delays[index]};
@@ -278,7 +306,7 @@ function renderMap(active) {
     "22":"M963 710 L963 708 L1030 713 L1027 782 L1445 782 L1586 685 L1630 505 L1685 490 L1730 455 L1785 435 L1783 386",
     "63":"M1102 319 L912 319 L947 363 L1078 363 L1080 611 L966 640 L967 710 L967 660 L889 600 L867 607 L830 607",
     "74":"M830 737 L967 710 L1078 611 L1301 589 L1301 490 L1301 393 L1392 391 L1536 363 L1566 318 L1472 318 L1372 318 L1215 318 L1102 318",
-    "23":"M747 1090 L706 1090 L706 971 L731 971 L805 964 L816 915 L816 884 L816 777 L715 750 L830 737 L967 710 L1078 611 L1112 578 L1080 525 L1077 436 L1102 319 L1215 318 L1241 268 L1164 150 L1151 203"
+    "23":"M747 1090 L704 1090 L706 971 L731 971 L805 964 L816 915 L816 884 L816 777 L715 750 L630 750 L550 770 L630 790 L760 790 L830 737 L900 737 L967 710 L990 700 L970 680 L970 640 L970 610 L1078 611 L1112 578 L1080 525 L1077 436 L1077 300 L1085 260 L1102 245 L1215 245 L1235 190 L1230 130 L1170 110 L1145 165"
   };
   const route=selectedLine&&routePaths[selectedLine]?'<svg class="map-route-overlay" viewBox="0 0 2048 1245" preserveAspectRatio="none" aria-hidden="true"><path class="map-route-path route-'+selectedLine+'" d="'+routePaths[selectedLine]+'"/></svg>':'';
   const stopButtons=points.map(p=>{
