@@ -211,8 +211,9 @@ function getStopDepartures(now,stop,lineFilter) {
   trip.dir.stops.slice(0,-1).forEach(([name,offset],index)=>{
    if(stop!=="all"&&name!==stop)return;
    const delay=(currentIndex>=1&&index>=currentIndex)?currentDelay:0;
-   const time=trip.time+offset+delay;
-   if(time>=now)events.push({time,delay,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,vehicleId:trip.vehicleId,type:trip.vehicleType});
+   const time=trip.time+offset;
+   const actualTime=time+delay;
+   if(actualTime>=now)events.push({time,actualTime,delay,line:trip.line,dir:trip.dir,stop:name,vehicle:trip.fleetNumber,vehicleId:trip.vehicleId,type:trip.vehicleType});
   });
  });
  return events.sort((a,b)=>a.time-b.time).slice(0,10);
@@ -331,7 +332,7 @@ function renderVehicleDetail(active) {
   panel.style.left=(x/2048*100)+"%";panel.style.top=(y/1245*100)+"%";panel.style.right="auto";panel.style.bottom="auto";
   const currentIndex=vehicle.position.index,delay=vehicle.position.delayMinutes||0;
   const rows=vehicle.dir.stops.map(([name,offset],index)=>{
-    const passed=index<currentIndex,shownTime=vehicle.time+offset+(index>=currentIndex?delay:0);
+    const passed=index<currentIndex,shownTime=vehicle.time+offset;
     const delayLabel=(!passed&&delay>0&&index>=currentIndex)?'<span class="stop-delay">+'+delay+'</span> ':'';
     return '<div class="vehicle-timetable-row '+(passed?'passed':'')+'"><span>'+name+'</span><b>'+delayLabel+clockText(shownTime)+'</b></div>';
   }).join("");
