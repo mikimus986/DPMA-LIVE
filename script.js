@@ -52,16 +52,33 @@ function buildDepartures() {
   // terminal turnaround before a vehicle can start its next trip.
   const trips=result.filter(x=>x.line===line);
   const vehicleCount=line==="17"?16:(line==="23"?(weekend?3:4):(line==="74"?2:(weekend?1:2)));
-  const fleet=Array.from({length:vehicleCount},(_,i)=>({id:line+"-"+String(i+1).padStart(2,"0")}));
-  const availableAt=Array(vehicleCount).fill(-Infinity);
+  const fleet=Array.from({length:vehicleCount},(_,i)=>({
+   id:line+"-"+String(i+1).padStart(2,"0"),
+   location:line==="17"?(timetable[line][0]?.from||"Pánská"):null,
+   availableAt:-Infinity
+  }));
   [...trips].sort((a,b)=>a.time-b.time||a.dir.id.localeCompare(b.dir.id)).forEach(trip=>{
-   let vehicleIndex=availableAt.findIndex(freeAt=>freeAt<=trip.time);
-   if(vehicleIndex<0)vehicleIndex=availableAt.indexOf(Math.min(...availableAt));
+   let vehicleIndex;
+   if(line==="17"){
+    // A course may only depart from the terminal where its previous trip ended.
+    // This keeps the Pánská <-> Sminov, sídliště cycle physically consistent.
+    vehicleIndex=fleet.findIndex(v=>v.location===trip.dir.from&&v.availableAt<=trip.time);
+    if(vehicleIndex<0){
+     // Use an unused vehicle at the correct starting terminal before reporting
+     // a timetable conflict; all line-17 vehicles start at Pánská.
+     vehicleIndex=fleet.findIndex(v=>v.location===trip.dir.from&&v.availableAt===-Infinity);
+    }
+    if(vehicleIndex<0)return;
+   }else{
+    vehicleIndex=fleet.findIndex(v=>v.availableAt<=trip.time);
+    if(vehicleIndex<0)vehicleIndex=fleet.indexOf(fleet.reduce((best,v)=>v.availableAt<best.availableAt?v:best,fleet[0]));
+   }
    const v=fleet[vehicleIndex];
    trip.scheduledTime=trip.time;
    trip.vehicleId=v.id;
    trip.arrival=trip.time+trip.dir.stops[trip.dir.stops.length-1][1];
-   availableAt[vehicleIndex]=trip.arrival+5;
+   v.availableAt=trip.arrival+5;
+   if(line==="17")v.location=trip.dir.to;
   });
   const cfg=vehicleConfig[line]||{type:"Neznámý typ",fleetNumbers:[]};
   const numbers=dailyNumbers[line]||[];
