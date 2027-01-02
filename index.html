@@ -22,6 +22,7 @@
       <button class="nav-item active" data-view="live"><span class="nav-icon">◉</span> Živý provoz</button>
       <button class="nav-item" data-view="departures"><span class="nav-icon">◷</span> Odjezdy</button>
       <button class="nav-item" data-view="vehicles"><span class="nav-icon">▣</span> Vozidla</button>
+      <button class="nav-item" data-view="search"><span class="nav-icon">⌕</span> Vyhledávání</button>
       <div class="side-bottom">
         <div class="side-status"><span class="pulse"></span><span><b>Systém v provozu</b><small>Automatická simulace</small></span></div>
         <div class="side-slogan">„Bezpečněji a rychleji po Aně.“</div>
@@ -69,6 +70,17 @@
         <section class="panel vehicles-panel">
           <div class="panel-heading"><div><span class="eyebrow">AUTOMATICKÉ SLEDOVÁNÍ</span><h3>Vozidla právě v provozu</h3></div><span class="subtle" id="vehicleUpdated">Aktualizace každou sekundu</span></div>
           <div id="fullVehicleGrid" class="vehicle-grid"><div class="empty-state">Načítám provoz…</div></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-search">
+        <div class="page-intro"><div><h2>Vyhledávání vozidel</h2><p>Vyhledej vozidlo podle evidenčního čísla, kurzu nebo typu vozidla.</p></div></div>
+        <section class="panel vehicle-search-panel">
+          <form id="vehicleSearchForm" class="vehicle-search-form">
+            <label class="select-wrap vehicle-search-input"><span>EVIDENČNÍ ČÍSLO, KURZ NEBO TYP VOZIDLA</span><input id="vehicleSearchInput" type="search" autocomplete="off" placeholder="Např. 2501, 23-01 nebo SOR NS 12"></label>
+            <button type="submit" class="primary-button">Vyhledat</button>
+          </form>
+          <div id="vehicleSearchResult" class="vehicle-search-result" aria-live="polite"><div class="empty-state">Zadej hledaný údaj a zobrazí se výsledek.</div></div>
         </section>
       </section>
 
