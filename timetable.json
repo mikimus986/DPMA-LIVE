@@ -15,6 +15,133 @@
     ]
   },
   "lines": {
+    "17": {
+      "intervals": {
+        "peak": 5,
+        "offPeak": 7,
+        "weekend": 10
+      },
+      "directions": [
+        {
+          "from": "Pánská",
+          "to": "Sminov, sídliště",
+          "firstDeparture": "08:00",
+          "stops": [
+            [
+              "Pánská",
+              0
+            ],
+            [
+              "Malířka",
+              2
+            ],
+            [
+              "Nové Mlýny",
+              3
+            ],
+            [
+              "Lamovská",
+              4
+            ],
+            [
+              "Kašparova",
+              5
+            ],
+            [
+              "Laciná",
+              6
+            ],
+            [
+              "Na mostě",
+              7
+            ],
+            [
+              "Nové dvory",
+              9
+            ],
+            [
+              "Lesní",
+              10
+            ],
+            [
+              "NC Ana",
+              12
+            ],
+            [
+              "Česká",
+              13
+            ],
+            [
+              "Dinocesta Ana",
+              14
+            ],
+            [
+              "Sminov, sídliště",
+              15
+            ]
+          ]
+        },
+        {
+          "from": "Sminov, sídliště",
+          "to": "Pánská",
+          "firstDeparture": "08:15",
+          "stops": [
+            [
+              "Sminov, sídliště",
+              0
+            ],
+            [
+              "Dinocesta Ana",
+              1
+            ],
+            [
+              "Česká",
+              2
+            ],
+            [
+              "NC Ana",
+              3
+            ],
+            [
+              "Lesní",
+              5
+            ],
+            [
+              "Nové dvory",
+              6
+            ],
+            [
+              "Na mostě",
+              8
+            ],
+            [
+              "Laciná",
+              9
+            ],
+            [
+              "Kašparova",
+              10
+            ],
+            [
+              "Lamovská",
+              11
+            ],
+            [
+              "Nové Mlýny",
+              12
+            ],
+            [
+              "Malířka",
+              13
+            ],
+            [
+              "Pánská",
+              15
+            ]
+          ]
+        }
+      ]
+    },
     "22": {
       "intervals": {
         "peak": 15,
