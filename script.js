@@ -93,7 +93,10 @@ function delayForTrip(trip) {
   if(bucket<97)return 1+(value%4);
   return 5+(value%6);
 }
+const mobileTimelineCache=new WeakMap();
 function buildTripTimeline(trip) {
+  const mobileMode=window.matchMedia("(max-width: 700px)").matches;
+  if(mobileMode&&mobileTimelineCache.has(trip))return mobileTimelineCache.get(trip);
   const stops=trip.dir.stops,actualTimes=[trip.time],delays=[0];
   let delay=0;
   for(let i=1;i<stops.length;i++){
@@ -114,7 +117,9 @@ function buildTripTimeline(trip) {
     actualTimes.push(actual);
     delays.push(delay);
   }
-  return {actualTimes,delays};
+  const timeline={actualTimes,delays};
+  if(mobileMode)mobileTimelineCache.set(trip,timeline);
+  return timeline;
 }
 function delayAtStop(trip,index,now) {
   const timeline=buildTripTimeline(trip);
@@ -307,6 +312,36 @@ function renderMap(active) {
   }).join("");
   const stop=points.find(p=>p.name===selectedStop);
   const popup=stop?'<div class="map-stop-popup" style="left:'+(stop.x/2048*100)+'%;top:'+(stop.y/1245*100)+'%"><button type="button" class="stop-popup-close" aria-label="Zavřít">×</button><b>'+stop.name+'</b><small>Jezdí zde linky</small><div>'+stop.lines.map(n=>'<button type="button" class="popup-line line-'+n+'" data-popup-line="'+n+'">'+n+'</button>').join("")+'</div></div>':'';
+  if(window.matchMedia("(max-width: 700px)").matches){
+    // On phones, keep the static route and stop markers in the DOM. Only
+    // replace the lightweight vehicle layer when the simulation advances.
+    if(!host.querySelector(".map-static-layer")){
+      host.innerHTML='<div class="map-static-layer"></div><div class="map-vehicle-layer"></div>';
+      host.dataset.mobileStaticKey="";
+    }
+    const staticKey=(selectedLine||"")+"|"+(selectedStop||"");
+    if(host.dataset.mobileStaticKey!==staticKey){
+      host.querySelector(".map-static-layer").innerHTML=route+stopButtons+popup;
+      host.dataset.mobileStaticKey=staticKey;
+    }
+    host.querySelector(".map-vehicle-layer").innerHTML=vehicleDots;
+    if(host.dataset.mobilePopupHandler!=="1"){
+      host.dataset.mobilePopupHandler="1";
+      host.addEventListener("click",e=>{
+        const lineButton=e.target.closest("[data-popup-line]");
+        if(lineButton){
+          e.stopPropagation();selectedLine=lineButton.dataset.popupLine;selectedStop=null;selectedVehicleId=null;
+          updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));
+          const panel=$("vehicleDetail");if(panel)panel.remove();return;
+        }
+        const closeButton=e.target.closest(".stop-popup-close");
+        if(closeButton){
+          e.stopPropagation();selectedStop=null;renderMap(activeTrips(pragueMinutes()));
+        }
+      });
+    }
+    return;
+  }
   host.innerHTML=route+stopButtons+vehicleDots+popup;
   host.querySelectorAll("[data-popup-line]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();selectedLine=b.dataset.popupLine;selectedStop=null;selectedVehicleId=null;updateMapLineButtons();renderMap(activeTrips(pragueMinutes()));const panel=$("vehicleDetail");if(panel)panel.remove();}));
   host.querySelector(".stop-popup-close")?.addEventListener("click",e=>{e.stopPropagation();selectedStop=null;renderMap(activeTrips(pragueMinutes()));});
